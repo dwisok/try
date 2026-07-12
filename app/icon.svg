@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#76b900"/>
+      <stop offset="1" stop-color="#00c805"/>
+    </linearGradient>
+  </defs>
+  <!-- Seal with the landing's cut corners: polygon(8% 0,100% 0,100% 92%,92% 100%,0 100%,0 8%) -->
+  <polygon points="5.12,0 64,0 64,58.88 58.88,64 0,64 0,5.12" fill="url(#g)"/>
+  <text x="32" y="34" text-anchor="middle" dominant-baseline="central"
+        font-family="'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif"
+        font-size="44" font-weight="800" fill="#050807">九</text>
+</svg>
