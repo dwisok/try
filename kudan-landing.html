@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUDAN 九段 — Ninth-dan lending on Robinhood Chain</title>
+<meta name="description" content="Deposit NVDA Stock Tokens. Borrow USDG. Your silicon keeps working while you stay liquid. Built on Robinhood Chain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@300;400;500;700&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#050807;
+  --ink2:#0a0f0c;
+  --panel:#0d1410;
+  --line:rgba(140,190,120,.14);
+  --line2:rgba(140,190,120,.28);
+  --nv:#76b900;          /* NVIDIA — collateral side */
+  --rh:#00c805;          /* Robinhood — liquidity side */
+  --nv-dim:rgba(118,185,0,.14);
+  --rh-dim:rgba(0,200,5,.12);
+  --paper:#e9efe6;
+  --dim:#7e8a7c;
+  --dimmer:#4a544a;
+  --danger:#ff4d3d;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --disp:'Archivo',sans-serif;
+  --jp:'Shippori Mincho',serif;
+  --max:1240px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);
+  color:var(--paper);
+  font-family:var(--mono);
+  font-size:15px;
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--nv);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--rh);outline-offset:3px;border-radius:2px}
+
+/* ---------- background layers ---------- */
+#grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(140,190,120,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(140,190,120,.045) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 100%);
+}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+
+/* ---------- vertical kanji rails ---------- */
+.rail{
+  position:fixed;top:0;bottom:0;width:64px;z-index:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:96px 0 32px;pointer-events:none;
+}
+.rail.left{left:0;border-right:1px solid var(--line)}
+.rail.right{right:0;border-left:1px solid var(--line)}
+.rail .vtext{
+  writing-mode:vertical-rl;font-family:var(--jp);font-weight:700;
+  font-size:13px;letter-spacing:.65em;color:var(--dimmer);
+}
+.rail .vtext em{font-style:normal;color:var(--nv)}
+.rail .tick{width:1px;flex:1;margin:20px 0;background:linear-gradient(var(--line2),transparent)}
+@media(max-width:1100px){.rail{display:none}}
+
+/* ---------- nav ---------- */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 84px;height:64px;
+  background:linear-gradient(rgba(5,8,7,.92),rgba(5,8,7,.75));
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+@media(max-width:1100px){nav{padding:0 20px}}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--disp);font-weight:800;letter-spacing:.14em;font-size:15px}
+.logo .seal{
+  width:34px;height:34px;display:grid;place-items:center;
+  font-family:var(--jp);font-weight:800;font-size:17px;color:var(--ink);
+  background:linear-gradient(135deg,var(--nv),var(--rh));
+  clip-path:polygon(8% 0,100% 0,100% 92%,92% 100%,0 100%,0 8%);
+}
+.logo small{font-family:var(--jp);color:var(--dim);font-weight:500;letter-spacing:.3em;font-size:12px}
+.nav-links{display:flex;gap:30px;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.nav-links a{transition:color .2s}
+.nav-links a:hover{color:var(--nv)}
+.nav-links a span{color:var(--dimmer);margin-right:6px}
+@media(max-width:840px){.nav-links{display:none}}
+.launch-btn{
+  font-family:var(--mono);font-size:12px;letter-spacing:.14em;font-weight:700;
+  color:var(--ink);background:var(--rh);border:none;padding:11px 22px;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  transition:background .2s,transform .2s;
+}
+.launch-btn:hover{background:var(--nv);transform:translateY(-1px)}
+
+/* ---------- shared ---------- */
+.wrap{max-width:var(--max);margin:0 auto;padding:0 84px;position:relative;z-index:2}
+@media(max-width:1100px){.wrap{padding:0 20px}}
+section{padding:110px 0}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;margin-bottom:22px;
+}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--nv)}
+.eyebrow .kj{font-family:var(--jp);letter-spacing:.2em;color:var(--nv);text-transform:none}
+h2{
+  font-family:var(--disp);font-weight:850;font-stretch:112%;
+  font-size:clamp(30px,4.4vw,52px);line-height:1.04;letter-spacing:-.01em;margin-bottom:18px;
+}
+h2 .g{background:linear-gradient(100deg,var(--nv),var(--rh));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);max-width:560px;font-size:14px}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div id="grid-bg"></div>
+<canvas id="particles"></canvas>
+
+<div class="rail left" aria-hidden="true">
+  <span class="vtext">NINTH DAN — <em>HIGHEST RANK</em></span>
+  <div class="tick"></div>
+  <span class="vtext">COLLATERAL</span>
+</div>
+<div class="rail right" aria-hidden="true">
+  <span class="vtext">LENDING — <em>PROTOCOL</em></span>
+  <div class="tick"></div>
+  <span class="vtext">LIQUIDITY</span>
+</div>
+
+<nav>
+  <a class="logo" href="#top">
+    <span class="seal">九</span>
+    KUDAN <small>九段</small>
+  </a>
+  <div class="nav-links">
+    <a href="#protocol"><span>01</span>PROTOCOL</a>
+    <a href="#rails"><span>02</span>RAILS</a>
+    <a href="#demo"><span>03</span>SIMULATOR</a>
+    <a href="#risk"><span>04</span>RISK ENGINE</a>
+    <a href="#token"><span>06</span>$KUDAN</a>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="lang-btn" id="langBtn" aria-label="Traduire la page / Translate page">FR</button>
+    <button class="launch-btn">LAUNCH APP →</button>
+  </div>
+</nav>
+<style>
+.lang-btn{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;font-weight:700;
+  color:var(--dim);background:transparent;border:1px solid var(--line2);padding:10px 16px;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  transition:color .2s,border-color .2s;
+}
+.lang-btn:hover{color:var(--nv);border-color:var(--nv)}
+</style>
+<style>
+/* ---------- hero ---------- */
+#hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:140px 0 60px;position:relative;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center}
+@media(max-width:980px){.hero-grid{grid-template-columns:1fr}}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.22em;
+  color:var(--rh);border:1px solid var(--line2);padding:8px 16px;margin-bottom:30px;
+  background:rgba(0,200,5,.05);
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+}
+.hero-kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--rh);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,200,5,.5)}50%{opacity:.6;box-shadow:0 0 0 7px rgba(0,200,5,0)}}
+h1{
+  font-family:var(--disp);font-weight:900;font-stretch:118%;
+  font-size:clamp(44px,6.6vw,86px);line-height:.96;letter-spacing:-.02em;margin-bottom:8px;
+}
+h1 .l1{display:block}
+h1 .nv-t{color:var(--nv)}
+h1 .rh-t{color:var(--rh)}
+h1 .stroke{color:transparent;-webkit-text-stroke:1.5px rgba(233,239,230,.5)}
+.hero-jp{
+  font-family:var(--jp);font-weight:800;font-size:clamp(20px,2.4vw,30px);
+  color:var(--dim);margin:16px 0 26px;letter-spacing:.24em;
+}
+.hero-jp b{color:var(--paper)}
+.hero-sub{color:var(--dim);max-width:520px;font-size:14.5px;margin-bottom:38px}
+.hero-sub b{color:var(--paper);font-weight:500}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.cta2{
+  font-size:12px;letter-spacing:.14em;font-weight:700;padding:14px 26px;
+  border:1px solid var(--line2);color:var(--paper);background:transparent;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  transition:border-color .2s,background .2s;
+}
+.cta2:hover{border-color:var(--nv);background:var(--nv-dim)}
+.cta1{
+  font-size:12px;letter-spacing:.14em;font-weight:700;padding:15px 28px;border:none;color:var(--ink);
+  background:linear-gradient(100deg,var(--nv),var(--rh));
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  transition:filter .2s,transform .2s;
+}
+.cta1:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.hero-meta{display:flex;gap:34px;margin-top:52px;flex-wrap:wrap}
+.hm{border-left:2px solid var(--line2);padding-left:14px}
+.hm .v{font-family:var(--disp);font-weight:800;font-size:24px;letter-spacing:.01em}
+.hm .v.nvc{color:var(--nv)}.hm .v.rhc{color:var(--rh)}
+.hm .k{font-size:10px;letter-spacing:.22em;color:var(--dimmer);text-transform:uppercase}
+
+/* --- hero ring: the nine-dan gauge --- */
+.ring-stage{position:relative;display:grid;place-items:center;min-height:440px}
+.ring-stage svg{width:min(420px,88vw);height:auto;overflow:visible}
+.ring-seg{fill:none;stroke:rgba(140,190,120,.13);stroke-width:14;stroke-linecap:butt;transition:stroke .5s}
+.ring-seg.on{stroke:url(#segGrad)}
+.ring-seg.hot{stroke:var(--danger)}
+.ring-core-kanji{font-family:var(--jp);font-weight:800;fill:var(--paper)}
+.ring-core-label{font-family:var(--mono);fill:var(--dim);letter-spacing:.3em}
+.ring-orbit{fill:var(--rh)}
+.ring-caption{
+  position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
+  font-size:10px;letter-spacing:.26em;color:var(--dimmer);white-space:nowrap;
+}
+.chip-tag{
+  position:absolute;font-size:10px;letter-spacing:.16em;color:var(--dim);
+  border:1px solid var(--line);padding:6px 10px;background:rgba(10,15,12,.85);backdrop-filter:blur(4px);
+}
+.chip-tag b{color:var(--nv);font-weight:700}
+.chip-tag.t1{top:14%;left:-2%}
+.chip-tag.t2{top:32%;right:-4%}
+.chip-tag.t3{bottom:20%;left:2%}
+.chip-tag.t2 b{color:var(--rh)}
+@media(max-width:980px){.chip-tag{display:none}}
+
+/* ---------- ticker ---------- */
+.ticker{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:rgba(10,15,12,.6);overflow:hidden;position:relative;z-index:2;
+}
+.ticker-track{display:flex;width:max-content;animation:marq 34s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+.ticker-item{
+  display:flex;align-items:center;gap:10px;padding:13px 30px;
+  font-size:11.5px;letter-spacing:.14em;color:var(--dim);border-right:1px solid var(--line);white-space:nowrap;
+}
+.ticker-item b{color:var(--paper);font-weight:500}
+.up{color:var(--rh)}.dn{color:var(--danger)}
+.ticker-item .jp2{font-family:var(--jp);color:var(--dimmer)}
+
+/* ---------- protocol: 3 steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:56px}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:1fr}}
+.sol-badge{display:inline-block;font-size:9px;letter-spacing:.16em;padding:3px 8px;color:#b78aff;border:1px solid rgba(153,69,255,.4);background:rgba(153,69,255,.08);vertical-align:middle}
+.rh-badge{display:inline-block;font-size:9px;letter-spacing:.16em;padding:3px 8px;color:var(--rh);border:1px solid rgba(0,200,5,.35);background:var(--rh-dim);vertical-align:middle}
+.step{background:var(--ink2);padding:36px 30px 32px;position:relative;overflow:hidden;transition:background .3s}
+.step:hover{background:var(--panel)}
+.step .num{
+  font-family:var(--jp);font-size:64px;font-weight:800;line-height:1;
+  color:transparent;-webkit-text-stroke:1px rgba(140,190,120,.3);margin-bottom:22px;transition:color .4s;
+}
+.step:hover .num{color:var(--nv-dim)}
+.step h3{font-family:var(--disp);font-weight:800;font-size:19px;letter-spacing:.02em;margin-bottom:12px}
+.step h3 .jp3{font-family:var(--jp);font-size:13px;color:var(--dim);font-weight:500;margin-left:8px;letter-spacing:.2em}
+.step p{font-size:13px;color:var(--dim)}
+.step p b{color:var(--paper);font-weight:500}
+.step .flow{margin-top:26px;height:64px;position:relative}
+.flow svg{width:100%;height:100%;overflow:visible}
+.flow .wire{stroke:var(--line2);stroke-width:1.5;fill:none}
+.flow .pk{r:3.5}
+.flow .node{fill:var(--ink);stroke-width:1.5}
+.flow text{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;fill:var(--dim)}
+.step .edge{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--nv),var(--rh));transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.step:hover .edge{transform:scaleX(1)}
+</style>
+
+<main id="top">
+<!-- ============ HERO ============ -->
+<section id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-kicker rv"><span class="dot"></span>LIVE ON ROBINHOOD CHAIN · COLLATERAL BRIDGED FROM SOLANA</div>
+      <h1 class="rv">
+        <span class="l1">BORROW AGAINST</span>
+        <span class="l1 nv-t">SILICON.</span>
+        <span class="l1"><span class="stroke">KEEP THE</span> <span class="rh-t">RANK.</span></span>
+      </h1>
+      <div class="hero-jp rv">NINTH DAN — <b>the highest rank</b> — in lending</div>
+      <p class="hero-sub rv">Deposit <b>xStocks</b> — xNVDA, xTSLA, xAAPL, the DEX-native tokenized equities on Solana — bridged over LayerZero, or Robinhood <b>Stock Tokens</b> directly. Borrow <b>USDG</b> on Robinhood Chain, 24/7. Stake <b>$KUDAN</b> to boost leverage and backstop the bridge.</p>
+      <div class="hero-ctas rv">
+        <button class="cta1">DEPOSIT xSTOCKS →</button>
+        <button class="cta2">READ THE DOCS</button>
+      </div>
+      <div class="hero-meta rv">
+        <div class="hm"><div class="v nvc" data-count="184.62" data-prefix="$">$0.00</div><div class="k">xNVDA / Dual oracle</div></div>
+        <div class="hm"><div class="v rhc" data-count="4.21" data-suffix="%">0%</div><div class="k">Borrow APR</div></div>
+        <div class="hm"><div class="v" data-count="70" data-suffix="%">0%</div><div class="k">Max LTV staked</div></div>
+      </div>
+    </div>
+
+    <div class="ring-stage rv">
+      <svg viewBox="-30 -30 460 460" id="heroRing" role="img" aria-label="Nine-dan health gauge">
+        <defs>
+          <linearGradient id="segGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#76b900"/><stop offset="1" stop-color="#00c805"/>
+          </linearGradient>
+        </defs>
+        <g id="ringSegs"></g>
+        <circle cx="200" cy="200" r="128" fill="none" stroke="rgba(140,190,120,.12)" stroke-width="1"/>
+        <circle class="ring-orbit" id="orbitDot" r="4"/>
+        <text class="ring-core-kanji" x="200" y="212" text-anchor="middle" font-size="72" id="ringKanji">D9</text>
+        <text class="ring-core-label" x="200" y="258" text-anchor="middle" font-size="11" id="ringLabel">KUDAN · HF 1.85</text>
+      </svg>
+      <div class="chip-tag t1">COLLATERAL <b>xSTOCKS · SOL RAIL</b></div>
+      <div class="chip-tag t2">DEBT <b>USDG · RH CHAIN</b></div>
+      <div class="chip-tag t3">BACKSTOP <b>$KUDAN</b></div>
+      <div class="ring-caption">NINE SEGMENTS · ONE PER DAN · YOUR HEALTH IS YOUR RANK</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <div class="ticker-item">xNVDA <b>$184.62</b> <span class="up">▲ 2.31%</span></div>
+    <div class="ticker-item">xTSLA <b>$342.10</b> <span class="dn">▼ 1.12%</span></div>
+    <div class="ticker-item">xAAPL <b>$254.30</b> <span class="up">▲ 0.44%</span></div>
+    <div class="ticker-item">BRIDGED FROM SOLANA <b>$9.7M</b> <span class="up">▲ 12%</span></div>
+    <div class="ticker-item">USDG SUPPLIED <b>$12.4M</b></div>
+    <div class="ticker-item">TVL <b>$28.9M</b> <span class="up">▲ 6.8%</span></div>
+    <div class="ticker-item">BORROW APR <b>4.21%</b></div>
+    <div class="ticker-item">$KUDAN BACKSTOP <b>$3.1M STAKED</b></div>
+    <div class="ticker-item">ORACLE <b>CHAINLINK × PYTH</b></div>
+    <div class="ticker-item">ROBINHOOD CHAIN <b>100ms BLOCKS</b></div>
+    <div class="ticker-item">AVG RANK <b>6.2 DAN</b></div>
+  </div>
+</div>
+
+<!-- ============ PROTOCOL ============ -->
+<section id="protocol">
+  <div class="wrap">
+    <div class="eyebrow rv"><span class="kj">01</span> THE PROTOCOL</div>
+    <h2 class="rv">Four moves.<br><span class="g">Two chains. Zero market hours.</span></h2>
+    <p class="sub rv">The deepest tokenized-stock liquidity lives on Solana DEXs. The financial rails live on Robinhood Chain. KUDAN bridges the first into the second — and puts <b style="color:var(--paper)">$KUDAN</b> to work at every step.</p>
+
+    <div class="steps rv">
+      <div class="step">
+        <div class="edge"></div>
+        <div class="num">01</div>
+        <h3>BRIDGE</h3>
+        <p>Send <b>xStocks</b> (xNVDA, xTSLA, xAAPL…) from your Solana wallet over <b>LayerZero</b>. One tx — collateral lands on Robinhood Chain. <span class="sol-badge">SOL RAIL</span></p>
+        <div class="flow"><svg viewBox="0 0 260 64">
+          <path class="wire" d="M20 32 H110 M150 32 H240"/>
+          <rect class="node" x="6" y="18" width="46" height="28" stroke="#b78aff"/>
+          <text x="29" y="36" text-anchor="middle">xNVDA</text>
+          <rect class="node" x="108" y="14" width="44" height="36" stroke="rgba(140,190,120,.4)"/>
+          <text x="130" y="36" text-anchor="middle">L·ZERO</text>
+          <rect class="node" x="212" y="18" width="42" height="28" stroke="#00c805"/>
+          <text x="233" y="36" text-anchor="middle">RH·CH</text>
+          <circle class="pk" fill="#b78aff" r="3.5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M20 32 H240"/></circle>
+        </svg></div>
+      </div>
+      <div class="step">
+        <div class="edge"></div>
+        <div class="num">02</div>
+        <h3>DEPOSIT</h3>
+        <p>Bridged xStocks — or Robinhood <b>Stock Tokens</b> deposited natively, no bridge needed. Priced by <b>Chainlink × Pyth</b> dual oracle. <span class="rh-badge">RH RAIL</span></p>
+        <div class="flow"><svg viewBox="0 0 260 64">
+          <path class="wire" d="M20 18 Q70 18 110 30 M20 48 Q70 48 110 36 M152 32 H240"/>
+          <text x="14" y="12">SOL</text>
+          <text x="14" y="62">RH</text>
+          <rect class="node" x="108" y="14" width="44" height="36" stroke="#76b900"/>
+          <text x="130" y="36" text-anchor="middle">VAULT</text>
+          <rect class="node" x="212" y="18" width="42" height="28" stroke="rgba(140,190,120,.4)"/>
+          <text x="233" y="36" text-anchor="middle">kSTOCK</text>
+          <circle class="pk" fill="#b78aff" r="3.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M20 18 Q70 18 110 30"/></circle>
+          <circle class="pk" fill="#00c805" r="3.5"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M20 48 Q70 48 110 36"/></circle>
+        </svg></div>
+      </div>
+      <div class="step">
+        <div class="edge"></div>
+        <div class="num">03</div>
+        <h3>BORROW</h3>
+        <p>Draw <b>USDG</b> up to your dynamic LTV, streamed per block — <b>100ms</b>. Pay interest in <b>$KUDAN</b> for a permanent −20% rate cut.</p>
+        <div class="flow"><svg viewBox="0 0 260 64">
+          <path class="wire" d="M20 32 H240 M130 32 V54"/>
+          <rect class="node" x="6" y="14" width="44" height="36" stroke="#76b900"/>
+          <text x="28" y="36" text-anchor="middle">VAULT</text>
+          <rect class="node" x="212" y="18" width="42" height="28" stroke="#00c805"/>
+          <text x="233" y="36" text-anchor="middle">USDG</text>
+          <text x="130" y="62" text-anchor="middle" fill="#76b900">−20% IN $KUDAN</text>
+          <circle class="pk" fill="#00c805" r="3.5"><animateMotion dur="1.8s" repeatCount="indefinite" path="M50 32 H212"/></circle>
+          <circle class="pk" fill="#00c805" r="3.5"><animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite" path="M50 32 H212"/></circle>
+        </svg></div>
+      </div>
+      <div class="step">
+        <div class="edge"></div>
+        <div class="num">04</div>
+        <h3>HOLD RANK</h3>
+        <p>Your health factor is a <b>dan rank</b>. Fall below shodan and the engine demotes you — liquidations route through <b>Uniswap</b> on Robinhood Chain, backstopped by staked <b>$KUDAN</b>.</p>
+        <div class="flow"><svg viewBox="0 0 260 64">
+          <path class="wire" d="M20 50 Q80 50 120 32 T240 14"/>
+          <text x="20" y="40" fill="#ff4d3d">1D</text>
+          <text x="218" y="10" fill="#76b900">9D</text>
+          <circle class="pk" fill="url(#segGrad)" r="3.5"><animateMotion dur="3.2s" repeatCount="indefinite" path="M20 50 Q80 50 120 32 T240 14"/></circle>
+        </svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DUAL RAIL ============ -->
+<style>
+#rails .rail-card{border:1px solid var(--line2);background:var(--ink2);padding:30px;margin-top:56px;position:relative}
+#rails .rail-card::after{content:'ARCHITECTURE // DUAL RAIL';position:absolute;top:-9px;left:18px;font-size:9px;letter-spacing:.24em;color:var(--dim);background:var(--ink);padding:0 10px}
+#railSvg{width:100%;height:auto;display:block}
+</style>
+<section id="rails">
+  <div class="wrap">
+    <div class="eyebrow rv"><span class="kj">02</span> DUAL RAIL</div>
+    <h2 class="rv">Solana liquidity.<br><span class="g">Robinhood settlement.</span></h2>
+    <p class="sub rv">xStocks trade on Solana DEXs with the deepest tokenized-equity books in crypto. KUDAN locks them there, mints canonical collateral on Robinhood Chain, and settles everything — debt, interest, liquidations — where the financial rails are.</p>
+    <div class="rail-card rv">
+      <svg id="railSvg" viewBox="0 0 900 340">
+        <defs>
+          <linearGradient id="rl" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#b78aff"/><stop offset="1" stop-color="#00c805"/>
+          </linearGradient>
+        </defs>
+        <g font-family="JetBrains Mono" font-size="11" letter-spacing="1.5">
+          <!-- Solana side -->
+          <rect x="20" y="30" width="250" height="280" fill="rgba(153,69,255,.04)" stroke="rgba(153,69,255,.3)" stroke-dasharray="4 4"/>
+          <text x="145" y="56" text-anchor="middle" fill="#b78aff">SOLANA · DEX RAIL</text>
+          <text x="145" y="72" text-anchor="middle" fill="#7e8a7c" font-size="9">xSTOCKS — FULL DEX LIQUIDITY</text>
+          <rect x="45" y="92" width="90" height="30" fill="#050807" stroke="rgba(153,69,255,.5)"/><text x="90" y="111" text-anchor="middle" fill="#e9efe6" font-size="10">xNVDA</text>
+          <rect x="145" y="92" width="90" height="30" fill="#050807" stroke="rgba(153,69,255,.5)"/><text x="190" y="111" text-anchor="middle" fill="#e9efe6" font-size="10">xTSLA</text>
+          <rect x="45" y="132" width="90" height="30" fill="#050807" stroke="rgba(153,69,255,.5)"/><text x="90" y="151" text-anchor="middle" fill="#e9efe6" font-size="10">xAAPL</text>
+          <rect x="145" y="132" width="90" height="30" fill="#050807" stroke="rgba(153,69,255,.5)"/><text x="190" y="151" text-anchor="middle" fill="#e9efe6" font-size="10">xMSTR</text>
+          <rect x="45" y="185" width="190" height="34" fill="#050807" stroke="#b78aff" stroke-width="1.5"/>
+          <text x="140" y="206" text-anchor="middle" fill="#e9efe6" font-size="10">LOCKBOX · SPL VAULT</text>
+          <text x="140" y="250" text-anchor="middle" fill="#7e8a7c" font-size="9">PYTH PRICE · 400ms</text>
+          <path d="M140 162 V183" fill="none" stroke="rgba(153,69,255,.5)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <!-- bridge -->
+          <rect x="360" y="150" width="180" height="46" fill="#050807" stroke="url(#rl)" stroke-width="2"/>
+          <text x="450" y="170" text-anchor="middle" fill="#e9efe6">LAYERZERO</text>
+          <text x="450" y="187" text-anchor="middle" fill="#7e8a7c" font-size="9">LOCK &amp; MINT</text>
+          <path d="M237 202 Q300 202 358 176" fill="none" stroke="rgba(183,138,255,.55)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <circle r="4" fill="#b78aff"><animateMotion dur="2.8s" repeatCount="indefinite" path="M237 202 Q300 202 358 176"/></circle>
+          <!-- backstop under bridge -->
+          <rect x="372" y="250" width="156" height="40" fill="#050807" stroke="#76b900" stroke-width="1.5"/>
+          <text x="450" y="268" text-anchor="middle" fill="#76b900" font-size="10">$KUDAN BACKSTOP</text>
+          <text x="450" y="283" text-anchor="middle" fill="#7e8a7c" font-size="9">STAKED · FIRST-LOSS</text>
+          <path d="M450 248 V198" fill="none" stroke="rgba(118,185,0,.5)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <!-- Robinhood side -->
+          <rect x="630" y="30" width="250" height="280" fill="rgba(0,200,5,.04)" stroke="rgba(0,200,5,.3)" stroke-dasharray="4 4"/>
+          <text x="755" y="56" text-anchor="middle" fill="#00c805">ROBINHOOD CHAIN · SETTLEMENT</text>
+          <text x="755" y="72" text-anchor="middle" fill="#7e8a7c" font-size="9">DEBT · RATES · LIQUIDATIONS</text>
+          <rect x="655" y="92" width="200" height="34" fill="#050807" stroke="#76b900" stroke-width="1.5"/>
+          <text x="755" y="113" text-anchor="middle" fill="#e9efe6" font-size="10">kSTOCK COLLATERAL</text>
+          <rect x="655" y="140" width="200" height="34" fill="#050807" stroke="rgba(140,190,120,.4)"/>
+          <text x="755" y="161" text-anchor="middle" fill="#e9efe6" font-size="10">RH STOCK TOKENS · NATIVE</text>
+          <rect x="655" y="200" width="200" height="34" fill="#050807" stroke="#00c805" stroke-width="1.5"/>
+          <text x="755" y="221" text-anchor="middle" fill="#e9efe6" font-size="10">BORROW USDG</text>
+          <rect x="655" y="248" width="200" height="34" fill="#050807" stroke="rgba(140,190,120,.4)"/>
+          <text x="755" y="269" text-anchor="middle" fill="#e9efe6" font-size="10">LIQUIDATE VIA UNISWAP</text>
+          <path d="M542 173 Q600 173 653 109" fill="none" stroke="rgba(0,200,5,.55)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <circle r="4" fill="#00c805"><animateMotion dur="2.8s" begin="1.4s" repeatCount="indefinite" path="M542 173 Q600 173 653 109"/></circle>
+          <path d="M755 128 V138 M755 176 V198 M755 236 V246" fill="none" stroke="rgba(140,190,120,.4)" stroke-width="1.5"/>
+          <text x="755" y="300" text-anchor="middle" fill="#7e8a7c" font-size="9">CHAINLINK PRICE · CROSS-CHECKED</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+<style>
+/* ---------- simulator ---------- */
+#demo{background:linear-gradient(rgba(10,15,12,.5),transparent)}
+.sim{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line2);margin-top:56px;position:relative;
+}
+@media(max-width:900px){.sim{grid-template-columns:1fr}}
+.sim::before{
+  content:'SIM-09 · TESTNET VALUES';position:absolute;top:-11px;left:20px;
+  font-size:10px;letter-spacing:.24em;color:var(--dim);background:var(--ink);padding:0 12px;z-index:3;
+}
+.sim-panel{background:var(--ink2);padding:38px 34px}
+.sim-panel.out{background:var(--panel)}
+.sim-h{font-size:11px;letter-spacing:.26em;color:var(--dim);margin-bottom:28px;display:flex;justify-content:space-between}
+.sim-h .jp2{font-family:var(--jp)}
+.fld{margin-bottom:30px}
+.fld label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;color:var(--dim);margin-bottom:12px}
+.fld label output{color:var(--paper);font-weight:700;letter-spacing:.05em}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:2px;background:var(--line2);outline-offset:6px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;background:var(--ink);
+  border:2px solid var(--nv);cursor:grab;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+input[type=range].rh-r::-webkit-slider-thumb{border-color:var(--rh)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink);border:2px solid var(--nv);border-radius:0;cursor:grab}
+.mode-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mode{
+  border:1px solid var(--line);background:transparent;color:var(--dim);
+  font-size:10px;letter-spacing:.1em;padding:10px 4px;transition:all .2s;text-align:center;
+}
+.mode .jp2{display:block;font-family:var(--jp);font-size:12px;margin-bottom:3px}
+.mode:hover{border-color:var(--line2);color:var(--paper)}
+.mode.act{border-color:var(--nv);color:var(--nv);background:var(--nv-dim)}
+.mode.act.warn{border-color:var(--danger);color:var(--danger);background:rgba(255,77,61,.08)}
+.sim-note{font-size:11px;color:var(--dimmer);margin-top:16px;line-height:1.7}
+.sim-note b{color:var(--dim)}
+/* outputs */
+.orow{display:flex;justify-content:space-between;align-items:baseline;padding:15px 0;border-bottom:1px dashed var(--line)}
+.orow .k{font-size:11px;letter-spacing:.18em;color:var(--dim)}
+.orow .k .jp2{font-family:var(--jp);color:var(--dimmer);margin-left:8px}
+.orow .v{font-family:var(--disp);font-weight:800;font-size:22px}
+.orow .v.big{font-size:30px;color:var(--rh)}
+.orow .v.nvc{color:var(--nv)}
+.hf-bar{height:8px;background:var(--line);margin:24px 0 8px;position:relative;overflow:hidden}
+.hf-fill{height:100%;width:60%;background:linear-gradient(90deg,var(--danger),#d9c400 40%,var(--nv) 70%,var(--rh));transition:width .4s cubic-bezier(.2,.7,.2,1)}
+.hf-scale{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.2em;color:var(--dimmer)}
+.rank-out{
+  margin-top:26px;display:flex;align-items:center;gap:18px;border:1px solid var(--line2);
+  padding:18px 20px;background:rgba(5,8,7,.5);
+}
+.rank-out .rk{font-family:var(--jp);font-size:44px;font-weight:800;line-height:1;color:var(--nv);min-width:96px;text-align:center;transition:color .3s}
+.rank-out .rk.bad{color:var(--danger)}
+.rank-out .rd{font-size:11px;color:var(--dim);letter-spacing:.1em;line-height:1.7}
+.rank-out .rd b{color:var(--paper);letter-spacing:.18em}
+.liq-flash{animation:liqf .6s}
+@keyframes liqf{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 2px var(--danger),0 0 34px rgba(255,77,61,.35)}}
+
+/* ---------- risk engine ---------- */
+.risk-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center;margin-top:56px}
+@media(max-width:900px){.risk-grid{grid-template-columns:1fr}}
+.clock-card{border:1px solid var(--line2);background:var(--ink2);padding:34px;position:relative}
+.clock-card::after{content:'RISK-ENGINE // CLOCK';position:absolute;top:-9px;right:18px;font-size:9px;letter-spacing:.24em;color:var(--dim);background:var(--ink);padding:0 10px}
+#riskCanvas{width:100%;height:300px;display:block}
+.risk-legend{display:flex;gap:22px;margin-top:18px;font-size:10px;letter-spacing:.16em;color:var(--dim);flex-wrap:wrap}
+.risk-legend i{display:inline-block;width:14px;height:3px;margin-right:7px;vertical-align:middle}
+.risk-list{display:flex;flex-direction:column;gap:2px;margin-top:34px}
+.risk-item{
+  display:grid;grid-template-columns:52px 1fr auto;gap:18px;align-items:center;
+  padding:18px 20px;border:1px solid var(--line);background:var(--ink2);transition:border-color .25s,background .25s;
+}
+.risk-item:hover{border-color:var(--nv);background:var(--panel)}
+.risk-item .kj2{font-family:var(--jp);font-size:26px;font-weight:800;color:var(--nv)}
+.risk-item h4{font-size:13px;letter-spacing:.14em;font-weight:700;margin-bottom:4px}
+.risk-item p{font-size:11.5px;color:var(--dim)}
+.risk-item .ltv{font-family:var(--disp);font-weight:800;font-size:22px;color:var(--paper)}
+.risk-item.hot .kj2,.risk-item.hot .ltv{color:var(--danger)}
+.risk-item.hot:hover{border-color:var(--danger)}
+</style>
+
+<!-- ============ STACK ============ -->
+<style>
+#stack{padding:80px 0}
+.stack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:48px}
+@media(max-width:900px){.stack-grid{grid-template-columns:repeat(2,1fr)}}
+.st-cell{
+  background:var(--ink2);border:1px solid var(--line);padding:26px 22px;
+  transition:border-color .25s,background .25s,transform .25s;position:relative;
+}
+.st-cell:hover{border-color:var(--nv);background:var(--panel);transform:translateY(-4px)}
+.st-cell .wm{font-family:var(--disp);font-weight:850;font-size:17px;letter-spacing:.04em;margin-bottom:8px}
+.st-cell .role{font-size:10px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.st-cell .use{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.6}
+.st-cell .use b{color:var(--paper);font-weight:500}
+.st-cell::after{content:'';position:absolute;top:0;right:0;width:8px;height:8px;background:var(--line2);clip-path:polygon(100% 0,0 0,100% 100%);transition:background .25s}
+.st-cell:hover::after{background:var(--nv)}
+.stack-fineprint{font-size:10px;color:var(--dimmer);margin-top:18px;letter-spacing:.06em}
+</style>
+<section id="stack">
+  <div class="wrap">
+    <div class="eyebrow rv"><span class="kj">+</span> WORKING WITH</div>
+    <h2 class="rv">Built on rails <span class="g">that already won.</span></h2>
+    <p class="sub rv">Everything KUDAN exploits is live, audited, public infrastructure — nothing custom where custom isn't needed.</p>
+    <div class="stack-grid rv">
+      <div class="st-cell"><div class="wm" style="color:var(--rh)">ROBINHOOD CHAIN</div><div class="role">Settlement layer</div><p class="use">Debt, rates and liquidations settle here — <b>100ms blocks</b>, ETH gas, Ethereum security.</p></div>
+      <div class="st-cell"><div class="wm" style="color:#b78aff">SOLANA</div><div class="role">Collateral source</div><p class="use">The deepest <b>tokenized-stock DEX liquidity</b> in crypto. xStocks originate here.</p></div>
+      <div class="st-cell"><div class="wm">LAYERZERO</div><div class="role">Cross-chain messaging</div><p class="use"><b>Lock &amp; mint</b> path for xStocks, Solana → Robinhood Chain, one transaction.</p></div>
+      <div class="st-cell"><div class="wm">CHAINLINK</div><div class="role">Primary oracle</div><p class="use">NVDA/USD and equity feeds native to Robinhood Chain price all <b>collateral onchain</b>.</p></div>
+      <div class="st-cell"><div class="wm">PYTH</div><div class="role">Cross-check oracle</div><p class="use"><b>400ms</b> Solana-side price signal, cross-checked against Chainlink to catch deviation.</p></div>
+      <div class="st-cell"><div class="wm">UNISWAP</div><div class="role">Liquidation venue</div><p class="use">Day-one DEX on Robinhood Chain — keepers route <b>seized collateral</b> through its pools.</p></div>
+      <div class="st-cell"><div class="wm">USDG · PAXOS</div><div class="role">Debt asset</div><p class="use">The regulated, dollar-backed stablecoin native to the Robinhood ecosystem. What you <b>borrow</b>.</p></div>
+      <div class="st-cell"><div class="wm">xSTOCKS</div><div class="role">Collateral asset</div><p class="use">DEX-native tokenized equities — xNVDA, xTSLA, xAAPL, xMSTR. What you <b>deposit</b>.</p></div>
+    </div>
+    <p class="stack-fineprint rv">Integrations of public, permissionless infrastructure — not partnerships or endorsements.</p>
+  </div>
+</section>
+
+<!-- ============ SIMULATOR ============ -->
+<section id="demo">
+  <div class="wrap">
+    <div class="eyebrow rv"><span class="kj">03</span> LIVE SIMULATOR</div>
+    <h2 class="rv">Run a position <span class="g">before you open one.</span></h2>
+    <p class="sub rv">Full risk engine, in your browser. Pick an xStock, drag the sliders, switch the regime, watch your rank move.</p>
+
+    <div class="sim rv">
+      <div class="sim-panel">
+        <div class="sim-h"><span>INPUTS</span><span>I/O</span></div>
+        <div class="fld">
+          <label>COLLATERAL · SOLANA xSTOCK</label>
+          <div class="mode-row" role="group" aria-label="Collateral asset" id="assetRow">
+            <button class="mode asset act" data-px="184.62" data-cap="100" data-t="xNVDA">xNVDA<br>$184.62</button>
+            <button class="mode asset" data-px="342.10" data-cap="90" data-t="xTSLA">xTSLA<br>$342.10</button>
+            <button class="mode asset" data-px="254.30" data-cap="100" data-t="xAAPL">xAAPL<br>$254.30</button>
+            <button class="mode asset" data-px="415.75" data-cap="75" data-t="xMSTR">xMSTR<br>$415.75</button>
+          </div>
+        </div>
+        <div class="fld">
+          <label>DEPOSIT · <span id="depAsset">xNVDA</span> <output id="depOut">100</output></label>
+          <input type="range" id="depR" min="10" max="1000" value="100" step="10" aria-label="Deposit amount">
+        </div>
+        <div class="fld">
+          <label>BORROW · % OF MAX <output id="borOut">60%</output></label>
+          <input type="range" id="borR" class="rh-r" min="0" max="100" value="60" step="1" aria-label="Borrow percentage of maximum">
+        </div>
+        <div class="fld">
+          <label>MARKET REGIME</label>
+          <div class="mode-row" role="group" aria-label="Market regime">
+            <button class="mode act" data-ltv="65" data-n="OPEN">MARKET<br>65% LTV</button>
+            <button class="mode" data-ltv="55" data-n="AFTER HOURS">AFTER-HRS<br>55% LTV</button>
+            <button class="mode" data-ltv="45" data-n="WEEKEND">WEEKEND<br>45% LTV</button>
+            <button class="mode warn" data-ltv="40" data-n="EARNINGS">EARNINGS<br>40% LTV</button>
+          </div>
+        </div>
+        <div class="fld">
+          <label>$KUDAN STAKE · LTV BOOST</label>
+          <div class="mode-row" role="group" aria-label="KUDAN staking tier" id="stakeRow" style="grid-template-columns:repeat(3,1fr)">
+            <button class="mode stk act" data-b="0" data-r="0">NONE<br>BASE</button>
+            <button class="mode stk" data-b="2" data-r="0.75">GODAN<br>+2% LTV</button>
+            <button class="mode stk" data-b="5" data-r="1.5">KUDAN<br>+5% LTV</button>
+          </div>
+        </div>
+        <p class="sim-note">The underlying equities only trade <b>09:30–16:00 NY</b>. KUDAN never sleeps — LTV tightens when the oracle can gap, and volatile tickers carry a haircut (xMSTR runs at 75% of schedule). Staking <b>$KUDAN</b> raises your ceiling and cuts your rate.</p>
+      </div>
+
+      <div class="sim-panel out" id="simOut">
+        <div class="sim-h"><span>POSITION</span><span>OUT</span></div>
+        <div class="orow"><span class="k">COLLATERAL VALUE</span><span class="v nvc" id="colV">$18,462</span></div>
+        <div class="orow"><span class="k">EFFECTIVE MAX LTV</span><span class="v" id="ltvV" style="font-size:22px">65%</span></div>
+        <div class="orow"><span class="k">USDG BORROWED</span><span class="v big" id="borV">$7,200</span></div>
+        <div class="orow"><span class="k">LIQUIDATION PRICE</span><span class="v" id="liqV">$96.40</span></div>
+        <div class="hf-bar"><div class="hf-fill" id="hfFill"></div></div>
+        <div class="hf-scale"><span>LIQUIDATION</span><span>HF <b id="hfV" style="color:var(--paper)">1.85</b></span><span>KUDAN · 9D</span></div>
+        <div class="rank-out">
+          <div class="rk" id="rankKj">D6</div>
+          <div class="rd"><b id="rankName">ROKUDAN — 6TH DAN</b><br><span id="rankDesc">Comfortable margin. A 30% gap-down survives.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RISK ENGINE ============ -->
+<section id="risk">
+  <div class="wrap">
+    <div class="eyebrow rv"><span class="kj">04</span> MARKET-HOURS RISK ENGINE</div>
+    <h2 class="rv">The clock is <span class="g">part of the collateral.</span></h2>
+    <p class="sub rv">Every other lending market prices utilization. KUDAN also prices <b style="color:var(--paper)">time</b> — because a stock that can gap 12% at Monday's open is not the same collateral on Saturday night.</p>
+
+    <div class="risk-grid rv">
+      <div>
+        <div class="risk-list">
+          <div class="risk-item"><span class="kj2">OP</span><div><h4>MARKET OPEN</h4><p>Oracle tracks live tape. Full leverage unlocked.</p></div><span class="ltv">65%</span></div>
+          <div class="risk-item"><span class="kj2">AH</span><div><h4>AFTER HOURS</h4><p>Thin ADR/futures signal. Buffer widens.</p></div><span class="ltv">55%</span></div>
+          <div class="risk-item"><span class="kj2">WE</span><div><h4>WEEKEND</h4><p>62 hours of gap risk until Monday's bell.</p></div><span class="ltv">45%</span></div>
+          <div class="risk-item hot"><span class="kj2">ER</span><div><h4>EARNINGS WATCH · T-48H</h4><p>NVDA prints. The engine arms itself automatically.</p></div><span class="ltv">40%</span></div>
+        </div>
+      </div>
+      <div class="clock-card">
+        <canvas id="riskCanvas" aria-label="LTV over a trading week visualization" role="img"></canvas>
+        <div class="risk-legend">
+          <span><i style="background:linear-gradient(90deg,#76b900,#00c805)"></i>MAX LTV SCHEDULE</span>
+          <span><i style="background:rgba(255,77,61,.9)"></i>EARNINGS WINDOW</span>
+          <span><i style="background:rgba(140,190,120,.3)"></i>NY MARKET HOURS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+/* ---------- ranks table ---------- */
+#ranks .rank-strip{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin-top:56px}
+@media(max-width:900px){#ranks .rank-strip{grid-template-columns:repeat(3,1fr)}}
+.rk-cell{
+  background:var(--ink2);border:1px solid var(--line);padding:22px 10px 18px;text-align:center;
+  position:relative;transition:transform .25s,border-color .25s,background .25s;cursor:default;
+}
+.rk-cell:hover{transform:translateY(-6px);border-color:var(--nv);background:var(--panel)}
+.rk-cell .kj3{font-family:var(--jp);font-size:30px;font-weight:800;display:block;margin-bottom:8px;
+  background:linear-gradient(160deg,var(--nv),var(--rh));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rk-cell .nm{font-size:9px;letter-spacing:.2em;color:var(--dim)}
+.rk-cell .hf2{font-size:10px;color:var(--dimmer);margin-top:6px;display:block}
+.rk-cell.dead .kj3{background:none;-webkit-text-fill-color:var(--danger);color:var(--danger)}
+.rk-cell.dead:hover{border-color:var(--danger)}
+.rk-cell.top{border-color:var(--line2)}
+.rk-cell.top::after{content:'HIGHEST';position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-family:var(--jp);font-size:9px;color:var(--nv);background:var(--ink);padding:0 8px;letter-spacing:.2em}
+
+/* ---------- token ---------- */
+#token{background:linear-gradient(transparent,rgba(10,15,12,.65),transparent)}
+.tok-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;margin-top:56px;align-items:start}
+@media(max-width:900px){.tok-grid{grid-template-columns:1fr}}
+.tok-flow{border:1px solid var(--line2);background:var(--ink2);padding:30px;position:relative}
+.tok-flow::after{content:'FEE FLYWHEEL';position:absolute;top:-9px;left:18px;font-size:9px;letter-spacing:.24em;color:var(--dim);background:var(--ink);padding:0 10px}
+#flywheel{width:100%;height:auto;display:block}
+.tiers{display:flex;flex-direction:column;gap:2px}
+.tier{
+  display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;
+  border:1px solid var(--line);background:var(--ink2);padding:20px 22px;transition:border-color .25s;
+}
+.tier:hover{border-color:var(--rh)}
+.tier .tk{font-family:var(--jp);font-size:24px;font-weight:800;color:var(--rh)}
+.tier h4{font-size:12px;letter-spacing:.16em;margin-bottom:3px}
+.tier p{font-size:11px;color:var(--dim)}
+.tier .amt{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--dim)}
+.tok-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:2px}
+.ts{border:1px solid var(--line);background:var(--ink2);padding:18px;text-align:center}
+.ts .v2{font-family:var(--disp);font-weight:800;font-size:20px;color:var(--nv)}
+.ts .k2{font-size:9px;letter-spacing:.2em;color:var(--dimmer)}
+
+/* ---------- final cta + footer ---------- */
+#final{text-align:center;padding:150px 0 120px;position:relative;overflow:hidden}
+#final .bigkj{
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  font-family:var(--jp);font-weight:800;font-size:clamp(300px,44vw,560px);
+  color:transparent;-webkit-text-stroke:1px rgba(140,190,120,.09);line-height:1;user-select:none;
+}
+#final h2{font-size:clamp(36px,5.4vw,64px)}
+#final .sub{margin:0 auto 44px}
+footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index:2}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.foot .fl{display:flex;gap:26px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
+.foot .fl a:hover{color:var(--nv)}
+.foot .addr{font-size:10px;color:var(--dimmer);letter-spacing:.08em}
+.foot .addr b{color:var(--dim)}
+.legal{font-size:10px;color:var(--dimmer);margin-top:26px;max-width:820px;line-height:1.7}
+</style>
+
+<!-- ============ RANKS ============ -->
+<section id="ranks">
+  <div class="wrap">
+    <div class="eyebrow rv"><span class="kj">05</span> THE DAN SYSTEM</div>
+    <h2 class="rv">Nine ranks. <span class="g">One ladder.</span></h2>
+    <p class="sub rv">Your health factor, mapped to the classical dan grades. Every position on KUDAN holds a rank — visible onchain, worn like a belt.</p>
+    <div class="rank-strip rv" id="rankStrip"></div>
+  </div>
+</section>
+
+<!-- ============ TOKEN ============ -->
+<section id="token">
+  <div class="wrap">
+    <div class="eyebrow rv"><span class="kj">06</span> $KUDAN</div>
+    <h2 class="rv">Not a governance sticker. <span class="g">A working part.</span></h2>
+    <p class="sub rv">$KUDAN sits inside the machine: staked, it insures the Solana bridge as first-loss capital and earns real fees. Spent, it cuts your borrow rate −20%. Three revenue streams — interest spread, liquidation penalties, bridge fees — feed one flywheel.</p>
+
+    <div class="tok-grid rv">
+      <div class="tok-flow">
+        <svg id="flywheel" viewBox="0 0 520 330">
+          <defs>
+            <linearGradient id="fw" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#76b900"/><stop offset="1" stop-color="#00c805"/>
+            </linearGradient>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="rgba(140,190,120,.6)"/>
+            </marker>
+          </defs>
+          <g font-family="JetBrains Mono" font-size="11" letter-spacing="1.5">
+            <rect x="14" y="30" width="140" height="52" fill="#050807" stroke="#76b900" stroke-width="1.5"/>
+            <text x="84" y="52" text-anchor="middle" fill="#e9efe6">INTEREST</text>
+            <text x="84" y="70" text-anchor="middle" fill="#7e8a7c" font-size="9">SPREAD</text>
+            <rect x="190" y="30" width="140" height="52" fill="#050807" stroke="#b78aff" stroke-width="1.5"/>
+            <text x="260" y="52" text-anchor="middle" fill="#e9efe6">BRIDGE FEES</text>
+            <text x="260" y="70" text-anchor="middle" fill="#7e8a7c" font-size="9">SOL→RH FEES</text>
+            <rect x="366" y="30" width="140" height="52" fill="#050807" stroke="#ff4d3d" stroke-width="1.5"/>
+            <text x="436" y="52" text-anchor="middle" fill="#e9efe6">LIQUIDATION</text>
+            <text x="436" y="70" text-anchor="middle" fill="#7e8a7c" font-size="9">PENALTIES</text>
+            <rect x="185" y="140" width="150" height="56" fill="#050807" stroke="url(#fw)" stroke-width="2"/>
+            <text x="260" y="163" text-anchor="middle" fill="#e9efe6">TREASURY</text>
+            <text x="260" y="181" text-anchor="middle" fill="#7e8a7c" font-size="9">PROTOCOL VAULT</text>
+            <rect x="60" y="250" width="180" height="52" fill="#050807" stroke="#00c805" stroke-width="1.5"/>
+            <text x="150" y="272" text-anchor="middle" fill="#e9efe6">BUYBACK $KUDAN</text>
+            <text x="150" y="290" text-anchor="middle" fill="#7e8a7c" font-size="9">VIA UNISWAP</text>
+            <rect x="290" y="250" width="180" height="52" fill="#050807" stroke="#00c805" stroke-width="1.5"/>
+            <text x="380" y="272" text-anchor="middle" fill="#e9efe6">INSURANCE POOL</text>
+            <text x="380" y="290" text-anchor="middle" fill="#7e8a7c" font-size="9">STAKERS · FIRST-LOSS · FEES</text>
+            <path d="M84 82 Q84 130 185 160" fill="none" stroke="rgba(140,190,120,.5)" stroke-width="1.5" marker-end="url(#arr)"/>
+            <path d="M260 82 V138" fill="none" stroke="rgba(183,138,255,.5)" stroke-width="1.5" marker-end="url(#arr)"/>
+            <path d="M436 82 Q436 130 335 160" fill="none" stroke="rgba(140,190,120,.5)" stroke-width="1.5" marker-end="url(#arr)"/>
+            <path d="M225 196 Q170 220 152 248" fill="none" stroke="rgba(140,190,120,.5)" stroke-width="1.5" marker-end="url(#arr)"/>
+            <path d="M295 196 Q350 220 378 248" fill="none" stroke="rgba(140,190,120,.5)" stroke-width="1.5" marker-end="url(#arr)"/>
+            <circle r="4" fill="#76b900"><animateMotion dur="2.4s" repeatCount="indefinite" path="M84 82 Q84 130 185 160"/></circle>
+            <circle r="4" fill="#b78aff"><animateMotion dur="1.9s" begin=".5s" repeatCount="indefinite" path="M260 82 V138"/></circle>
+            <circle r="4" fill="#ff4d3d"><animateMotion dur="3.1s" repeatCount="indefinite" path="M436 82 Q436 130 335 160"/></circle>
+            <circle r="4" fill="#00c805"><animateMotion dur="2.2s" begin="1s" repeatCount="indefinite" path="M225 196 Q170 220 152 248"/></circle>
+            <circle r="4" fill="#00c805"><animateMotion dur="2.2s" begin="1.6s" repeatCount="indefinite" path="M295 196 Q350 220 378 248"/></circle>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="tiers">
+          <div class="tier"><span class="tk">1</span><div><h4>SHODAN TIER</h4><p>−0.25% borrow rate · bridge fee rebate · rank badge onchain</p></div><span class="amt">10K</span></div>
+          <div class="tier"><span class="tk">5</span><div><h4>GODAN TIER</h4><p>−0.75% rate · +2% LTV boost · priority bridge lane</p></div><span class="amt">100K</span></div>
+          <div class="tier"><span class="tk">9</span><div><h4>KUDAN TIER</h4><p>−1.5% rate · +5% LTV · insurance pool: first-loss on the bridge, paid in real fees</p></div><span class="amt">1M</span></div>
+        </div>
+        <div class="tok-stats">
+          <div class="ts"><div class="v2">1B</div><div class="k2">FIXED SUPPLY</div></div>
+          <div class="ts"><div class="v2">0%</div><div class="k2">VC / INSIDERS</div></div>
+          <div class="ts"><div class="v2">50%</div><div class="k2">FEES → BUYBACK</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL ============ -->
+<section id="final">
+  <div class="bigkj" aria-hidden="true">9</div>
+  <div class="wrap">
+    <h2 class="rv">Your silicon.<br><span class="g">Your liquidity. 24/7.</span></h2>
+    <p class="sub rv" style="margin-top:14px">Mainnet live on Robinhood Chain. Connect your Robinhood Wallet and take the rank.</p>
+    <div class="hero-ctas rv" style="justify-content:center;margin-top:38px">
+      <button class="cta1">LAUNCH KUDAN →</button>
+      <button class="cta2">JOIN THE DOJO · X</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="logo" href="#top"><span class="seal">九</span>KUDAN <small>九段</small></a>
+      <div class="fl"><a href="#">DOCS</a><a href="#">AUDIT</a><a href="#">GITHUB</a><a href="#">X / TWITTER</a></div>
+      <div class="addr">VAULT <b>0x9dan…404b</b> · ORACLE <b>CHAINLINK NVDA/USD</b></div>
+    </div>
+    <p class="legal">KUDAN is experimental software settled on Robinhood Chain, with collateral bridged from Solana. xStocks and Robinhood Stock Tokens are tokenized exposure products issued by third parties — not equity shares, no voting rights, unavailable to U.S. persons and restricted in some jurisdictions. Cross-chain bridges carry additional smart-contract and messaging risk, partially covered by the staked $KUDAN insurance pool. Nothing here is financial advice. Ranks can fall.</p>
+  </div>
+</footer>
+</main>
+
+<script>
+/* ============ particles ============ */
+const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = document.getElementById('particles'), cx = cv.getContext('2d');
+let W,H,pts=[];
+function pinit(){W=cv.width=innerWidth;H=cv.height=innerHeight;
+  pts=Array.from({length:Math.min(70,W/18)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.6+.4,c:Math.random()>.5?'118,185,0':'0,200,5'}));}
+function ploop(){cx.clearRect(0,0,W,H);
+  for(const p of pts){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;
+    cx.fillStyle=`rgba(${p.c},.5)`;cx.fillRect(p.x,p.y,p.r,p.r);}
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
+    if(d<9000){cx.strokeStyle=`rgba(120,190,60,${.10*(1-d/9000)})`;cx.lineWidth=.6;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();}}
+  requestAnimationFrame(ploop);}
+pinit();addEventListener('resize',pinit);
+if(!rm) ploop();
+
+/* ============ reveal ============ */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* ============ count-up ============ */
+const io2=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;io2.unobserve(e.target);
+  const el=e.target,t=+el.dataset.count,pre=el.dataset.prefix||'',suf=el.dataset.suffix||'',dec=(''+t).includes('.')?2:0,t0=performance.now();
+  (function f(n){const p=Math.min(1,(n-t0)/1400),v=t*(1-Math.pow(1-p,3));
+    el.textContent=pre+v.toFixed(dec)+suf;if(p<1)requestAnimationFrame(f);})(t0);
+}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el=>io2.observe(el));
+
+/* ============ ticker duplicate ============ */
+const tt=document.getElementById('tickerTrack');tt.innerHTML+=tt.innerHTML;
+
+/* ============ hero ring ============ */
+const SEGS=9,ringG=document.getElementById('ringSegs');
+function arc(cx0,cy0,r,a0,a1){const p=a=>[cx0+r*Math.cos(a),cy0+r*Math.sin(a)];
+  const[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`;}
+const segEls=[];
+for(let i=0;i<SEGS;i++){
+  const gap=.05,a0=-Math.PI/2+i*(2*Math.PI/SEGS)+gap,a1=-Math.PI/2+(i+1)*(2*Math.PI/SEGS)-gap;
+  const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+  el.setAttribute('d',arc(200,200,168,a0,a1));el.setAttribute('class','ring-seg');
+  ringG.appendChild(el);segEls.push(el);
+}
+const orbit=document.getElementById('orbitDot');let oa=0;
+function orbitLoop(){oa+=.008;orbit.setAttribute('cx',200+128*Math.cos(oa));orbit.setAttribute('cy',200+128*Math.sin(oa));requestAnimationFrame(orbitLoop);}
+if(!rm) orbitLoop(); else {orbit.setAttribute('cx',328);orbit.setAttribute('cy',200);}
+
+
+const NAMES=['SHODAN','NIDAN','SANDAN','YONDAN','GODAN','ROKUDAN','NANADAN','HACHIDAN','KUDAN'];
+function setRing(rank,hf,danger){
+  segEls.forEach((s,i)=>{s.classList.toggle('on',i<rank&&!danger);s.classList.toggle('hot',i<Math.max(rank,1)&&danger);});
+  document.getElementById('ringKanji').textContent=danger?'!':'D'+Math.max(1,Math.min(9,rank));
+  document.getElementById('ringLabel').textContent=danger?'LIQUIDATED · HF '+hf.toFixed(2):NAMES[Math.max(0,rank-1)]+' · HF '+hf.toFixed(2);
+}
+
+/* ============ simulator ============ */
+const LIQ_BONUS=1.08;
+const dep=document.getElementById('depR'),bor=document.getElementById('borR');
+let PX=184.62,volCap=1,ASSET='xNVDA';   // Solana xStock selected
+let regLTV=.65;                          // market-hours regime schedule
+let stakeBoost=0;                        // $KUDAN staking tier boost
+function group(sel,fn){
+  const btns=document.querySelectorAll(sel);
+  btns.forEach(b=>b.addEventListener('click',()=>{
+    btns.forEach(x=>x.classList.remove('act'));b.classList.add('act');fn(b);sim();
+  }));
+}
+group('.mode.asset',b=>{PX=+b.dataset.px;volCap=+b.dataset.cap/100;ASSET=b.dataset.t;
+  document.getElementById('depAsset').textContent=ASSET;});
+group('.mode:not(.asset):not(.stk)',b=>{regLTV=+b.dataset.ltv/100;});
+group('.mode.stk',b=>{stakeBoost=+b.dataset.b/100;});
+let DESCS=[
+ 'On the edge. One red candle from the auction.',
+ 'Thin ice. A normal pullback demotes you.',
+ 'Survives a 10% drawdown, not a bad print.',
+ 'Standard leverage. Watch earnings week.',
+ 'Balanced stance. Room for volatility.',
+ 'Comfortable margin. A 30% gap-down survives.',
+ 'Strong guard. Weekend regimes barely touch you.',
+ 'Near-immovable. Built for black swans.',
+ 'Maximum rank. The position outranks the market.'];
+function hfToRank(hf){if(hf<1)return 0;return Math.min(9,Math.floor((hf-1)/0.25)+1);}
+function sim(){
+  const d=+dep.value,bp=+bor.value/100;
+  const LTV=Math.min(.80,regLTV*volCap+stakeBoost);   // regime × asset haircut + $KUDAN boost
+  const liqTh=LTV+.10;
+  const colUsd=d*PX,maxBor=colUsd*LTV,borrowed=maxBor*bp;
+  const hf=borrowed>0?(colUsd*liqTh)/borrowed:9.99;
+  const liqPx=borrowed>0?borrowed/(d*liqTh):0;
+  document.getElementById('ltvV').textContent=(LTV*100).toFixed(0)+'%';
+  document.getElementById('depOut').textContent=d;
+  document.getElementById('borOut').textContent=Math.round(bp*100)+'%';
+  document.getElementById('colV').textContent='$'+colUsd.toLocaleString('en-US',{maximumFractionDigits:0});
+  document.getElementById('borV').textContent='$'+borrowed.toLocaleString('en-US',{maximumFractionDigits:0});
+  document.getElementById('liqV').textContent=borrowed>0?'$'+liqPx.toFixed(2):'—';
+  document.getElementById('hfV').textContent=hf>9?'9+':hf.toFixed(2);
+  document.getElementById('hfFill').style.width=Math.min(100,Math.max(2,(hf-0.8)/(3-0.8)*100))+'%';
+  const rank=hfToRank(hf),danger=hf<1.05&&borrowed>0;
+  const rkEl=document.getElementById('rankKj');
+  rkEl.textContent=danger?'LIQ':(borrowed>0?'D'+rank:'D9');
+  rkEl.classList.toggle('bad',danger);
+  document.getElementById('rankName').textContent=danger?'SEISAN — LIQUIDATION ZONE':(borrowed>0?NAMES[rank-1]+' — '+rank+(rank===1?'ST':rank===2?'ND':rank===3?'RD':'TH')+' DAN':'KUDAN — NO DEBT');
+  document.getElementById('rankDesc').textContent=danger?'HF < 1.05 — keepers can seize collateral at a '+((LIQ_BONUS-1)*100).toFixed(0)+'% bonus.':(borrowed>0?DESCS[rank-1]:'Deposit only. Untouchable.');
+  if(danger)document.getElementById('simOut').classList.add('liq-flash');
+  else document.getElementById('simOut').classList.remove('liq-flash');
+  setRing(borrowed>0?rank:9,hf,danger);
+}
+dep.addEventListener('input',sim);bor.addEventListener('input',sim);sim();
+
+/* ============ risk canvas: LTV over a week ============ */
+const rc=document.getElementById('riskCanvas'),rcx=rc.getContext('2d');
+function ltvAt(t){ // t in [0,1] = Mon 00:00 -> Sun 24:00
+  const day=Math.floor(t*7),h=(t*7-day)*24;
+  if(day>=5)return .45;                        // weekend
+  if(h>=9.5&&h<16)return .65;                  // market open
+  return .55;                                  // after hours
+}
+let sweep=0;
+function drawRisk(){
+  const w=rc.width=rc.clientWidth*devicePixelRatio,h=rc.height=rc.clientHeight*devicePixelRatio;
+  rcx.clearRect(0,0,w,h);
+  const pad=34*devicePixelRatio,gw=w-pad*1.4,gh=h-pad*1.7,x0=pad,y0=h-pad;
+  // market-hours bands
+  for(let d=0;d<5;d++){
+    const t0=(d+9.5/24)/7,t1=(d+16/24)/7;
+    rcx.fillStyle='rgba(140,190,120,.07)';
+    rcx.fillRect(x0+t0*gw,y0-gh,(t1-t0)*gw,gh);
+  }
+  // earnings window (Wed 16:00 -> Fri 9:30 highlight)
+  const e0=(2+16/24)/7,e1=(3+16/24)/7;
+  rcx.fillStyle='rgba(255,77,61,.09)';rcx.fillRect(x0+e0*gw,y0-gh,(e1-e0)*gw,gh);
+  // axes labels
+  rcx.font=`${9*devicePixelRatio}px JetBrains Mono`;rcx.fillStyle='rgba(126,138,124,.9)';
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach((d,i)=>rcx.fillText(d,x0+(i+.32)*gw/7,y0+16*devicePixelRatio));
+  [.40,.55,.65].forEach(v=>{
+    const y=y0-(v-.3)/(0.72-0.3)*gh;
+    rcx.fillText((v*100)+'%',6*devicePixelRatio,y+3*devicePixelRatio);
+    rcx.strokeStyle='rgba(140,190,120,.09)';rcx.beginPath();rcx.moveTo(x0,y);rcx.lineTo(x0+gw,y);rcx.stroke();
+  });
+  // LTV line (with earnings dip)
+  const grad=rcx.createLinearGradient(x0,0,x0+gw,0);grad.addColorStop(0,'#76b900');grad.addColorStop(1,'#00c805');
+  rcx.strokeStyle=grad;rcx.lineWidth=2*devicePixelRatio;rcx.beginPath();
+  const N=560;
+  for(let i=0;i<=N;i++){
+    const t=i/N;let v=ltvAt(t);
+    if(t>e0&&t<e1)v=.40;
+    const x=x0+t*gw,y=y0-(v-.3)/(0.72-0.3)*gh;
+    i?rcx.lineTo(x,y):rcx.moveTo(x,y);
+  }
+  rcx.stroke();
+  // sweep dot
+  let v=ltvAt(sweep);if(sweep>e0&&sweep<e1)v=.40;
+  const sx=x0+sweep*gw,sy=y0-(v-.3)/(0.72-0.3)*gh;
+  rcx.fillStyle='#00c805';rcx.beginPath();rcx.arc(sx,sy,4*devicePixelRatio,0,7);rcx.fill();
+  rcx.fillStyle='rgba(0,200,5,.25)';rcx.beginPath();rcx.arc(sx,sy,9*devicePixelRatio,0,7);rcx.fill();
+  rcx.fillStyle='#e9efe6';rcx.font=`${10*devicePixelRatio}px JetBrains Mono`;
+  rcx.fillText('LTV '+(v*100).toFixed(0)+'%',Math.min(sx+10*devicePixelRatio,w-70*devicePixelRatio),sy-10*devicePixelRatio);
+  // earnings label
+  rcx.fillStyle='rgba(255,77,61,.9)';rcx.fillText('NVDA PRINTS',x0+e0*gw,y0-gh-8*devicePixelRatio);
+}
+function riskLoop(){sweep=(sweep+.0011)%1;drawRisk();requestAnimationFrame(riskLoop);}
+if(!rm) riskLoop(); else {sweep=.31;drawRisk();}
+addEventListener('resize',drawRisk);
+
+/* ============ ranks strip ============ */
+const strip=document.getElementById('rankStrip');
+const HFR=['1.00–1.25','1.25–1.50','1.50–1.75','1.75–2.00','2.00–2.25','2.25–2.50','2.50–2.75','2.75–3.00','3.00+'];
+let stripHtml='';
+for(let i=0;i<9;i++){
+  stripHtml+=`<div class="rk-cell${i===8?' top':''}"><span class="kj3">D${i+1}</span><span class="nm">${NAMES[i]}</span><span class="hf2">HF ${HFR[i]}</span></div>`;
+}
+strip.innerHTML=stripHtml;
+</script>
+<script>
+/* ============ i18n EN / FR ============ */
+const DESCS_EN=DESCS.slice();
+const DESCS_FR=[
+ 'Sur le fil. Une bougie rouge de la vente forcée.',
+ 'Glace fine. Un simple repli te rétrograde.',
+ 'Survit à -10%, pas à un mauvais print.',
+ 'Levier standard. Attention aux earnings.',
+ 'Position équilibrée. De la marge pour la volatilité.',
+ 'Marge confortable. Un gap de -30% passe.',
+ 'Garde solide. Le régime week-end te touche à peine.',
+ 'Quasi inébranlable. Conçu pour les cygnes noirs.',
+ 'Rang maximum. La position domine le marché.'];
+const T=[
+ ['.nav-links a',0,'<span>01</span>PROTOCOL','<span>01</span>PROTOCOLE'],
+ ['.nav-links a',3,'<span>04</span>RISK ENGINE','<span>04</span>MOTEUR DE RISQUE'],
+ ['.nav-links a',2,'<span>03</span>SIMULATOR','<span>03</span>SIMULATEUR'],
+ ['.launch-btn',0,'LAUNCH APP →','LANCER L\'APP →'],
+ ['.hero-kicker',0,'<span class="dot"></span>LIVE ON ROBINHOOD CHAIN · COLLATERAL BRIDGED FROM SOLANA','<span class="dot"></span>EN LIGNE SUR ROBINHOOD CHAIN · COLLATÉRAL BRIDGÉ DEPUIS SOLANA'],
+ ['#hero h1',0,'<span class="l1">BORROW AGAINST</span><span class="l1 nv-t">SILICON.</span><span class="l1"><span class="stroke">KEEP THE</span> <span class="rh-t">RANK.</span></span>','<span class="l1">EMPRUNTE SUR</span><span class="l1 nv-t">LE SILICIUM.</span><span class="l1"><span class="stroke">GARDE LE</span> <span class="rh-t">RANG.</span></span>'],
+ ['.hero-jp',0,'NINTH DAN — <b>the highest rank</b> — in lending','NEUVIÈME DAN — <b>le rang suprême</b> — du lending'],
+ ['.hero-sub',0,
+  'Deposit <b>xStocks</b> — xNVDA, xTSLA, xAAPL, the DEX-native tokenized equities on Solana — bridged over LayerZero, or Robinhood <b>Stock Tokens</b> directly. Borrow <b>USDG</b> on Robinhood Chain, 24/7. Stake <b>$KUDAN</b> to boost leverage and backstop the bridge.',
+  'Dépose des <b>xStocks</b> — xNVDA, xTSLA, xAAPL, les actions tokenisées DEX-natives de Solana — bridgées via LayerZero, ou des <b>Stock Tokens</b> Robinhood en direct. Emprunte de l\'<b>USDG</b> sur Robinhood Chain, 24/7. Stake du <b>$KUDAN</b> pour booster ton levier et assurer le bridge.'],
+ ['#hero .cta1',0,'DEPOSIT xSTOCKS →','DÉPOSER DES xSTOCKS →'],
+ ['#hero .cta2',0,'READ THE DOCS','LIRE LA DOC'],
+ ['#hero .hm .k',1,'Borrow APR','APR d\'emprunt'],
+ ['#hero .hm .k',2,'Max LTV staked','LTV max staké'],
+ ['#protocol .eyebrow',0,'<span class="kj">01</span> THE PROTOCOL','<span class="kj">01</span> LE PROTOCOLE'],
+ ['#protocol h2',0,'Four moves.<br><span class="g">Two chains. Zero market hours.</span>','Quatre gestes.<br><span class="g">Deux chaînes. Zéro horaires de marché.</span>'],
+ ['#protocol .sub',0,
+  'The deepest tokenized-stock liquidity lives on Solana DEXs. The financial rails live on Robinhood Chain. KUDAN bridges the first into the second — and puts <b style="color:var(--paper)">$KUDAN</b> to work at every step.',
+  'La liquidité la plus profonde des actions tokenisées vit sur les DEX Solana. Les rails financiers vivent sur Robinhood Chain. KUDAN relie les deux — et met le <b style="color:var(--paper)">$KUDAN</b> au travail à chaque étape.'],
+ ['.step h3',0,'BRIDGE','BRIDGE'],
+ ['.step h3',1,'DEPOSIT','DÉPÔT'],
+ ['.step h3',2,'BORROW','EMPRUNT'],
+ ['.step h3',3,'HOLD RANK','TIENS TON RANG'],
+ ['.step p',0,'Send <b>xStocks</b> (xNVDA, xTSLA, xAAPL…) from your Solana wallet over <b>LayerZero</b>. One tx — collateral lands on Robinhood Chain. <span class="sol-badge">SOL RAIL</span>','Envoie tes <b>xStocks</b> (xNVDA, xTSLA, xAAPL…) depuis ton wallet Solana via <b>LayerZero</b>. Une tx — le collatéral atterrit sur Robinhood Chain. <span class="sol-badge">RAIL SOL</span>'],
+ ['.step p',1,'Bridged xStocks — or Robinhood <b>Stock Tokens</b> deposited natively, no bridge needed. Priced by <b>Chainlink × Pyth</b> dual oracle. <span class="rh-badge">RH RAIL</span>','xStocks bridgés — ou <b>Stock Tokens</b> Robinhood déposés en natif, sans bridge. Prix par double oracle <b>Chainlink × Pyth</b>. <span class="rh-badge">RAIL RH</span>'],
+ ['.step p',2,'Draw <b>USDG</b> up to your dynamic LTV, streamed per block — <b>100ms</b>. Pay interest in <b>$KUDAN</b> for a permanent −20% rate cut.','Tire de l\'<b>USDG</b> jusqu\'à ton LTV dynamique, streamé par bloc — <b>100ms</b>. Paie les intérêts en <b>$KUDAN</b> pour −20% de taux à vie.'],
+ ['.step p',3,'Your health factor is a <b>dan rank</b>. Fall below shodan and the engine demotes you — liquidations route through <b>Uniswap</b> on Robinhood Chain, backstopped by staked <b>$KUDAN</b>.','Ton health factor est un <b>rang dan</b>. Passe sous le shodan et le moteur te rétrograde — liquidations via <b>Uniswap</b> sur Robinhood Chain, assurées par le <b>$KUDAN</b> staké.'],
+ ['#rails h2',0,'Solana liquidity.<br><span class="g">Robinhood settlement.</span>','Liquidité Solana.<br><span class="g">Règlement Robinhood.</span>'],
+ ['#rails .sub',0,'xStocks trade on Solana DEXs with the deepest tokenized-equity books in crypto. KUDAN locks them there, mints canonical collateral on Robinhood Chain, and settles everything — debt, interest, liquidations — where the financial rails are.','Les xStocks s\'échangent sur les DEX Solana avec les carnets d\'actions tokenisées les plus profonds de la crypto. KUDAN les verrouille là-bas, mint le collatéral canonique sur Robinhood Chain, et règle tout — dette, intérêts, liquidations — là où sont les rails financiers.'],
+ ['#demo .eyebrow',0,'<span class="kj">03</span> LIVE SIMULATOR','<span class="kj">03</span> SIMULATEUR LIVE'],
+ ['#demo h2',0,'Run a position <span class="g">before you open one.</span>','Teste ta position <span class="g">avant de l\'ouvrir.</span>'],
+ ['#demo .sub',0,'Full risk engine, in your browser. Pick an xStock, drag the sliders, switch the regime, watch your rank move.','Le moteur de risque complet, dans ton navigateur. Choisis un xStock, bouge les sliders, change le régime, regarde ton rang évoluer.'],
+ ['#demo .fld label',1,'DEPOSIT · <span id="depAsset">xNVDA</span> <output id="depOut">100</output>','DÉPÔT · <span id="depAsset">xNVDA</span> <output id="depOut">100</output>'],
+ ['#demo .fld label',2,'BORROW · % OF MAX <output id="borOut">60%</output>','EMPRUNT · % DU MAX <output id="borOut">60%</output>'],
+ ['#demo .fld label',3,'MARKET REGIME','RÉGIME DE MARCHÉ'],
+ ['.sim-note',0,'The underlying equities only trade <b>09:30–16:00 NY</b>. KUDAN never sleeps — LTV tightens when the oracle can gap, and volatile tickers carry a haircut (xMSTR runs at 75% of schedule). Staking <b>$KUDAN</b> raises your ceiling and cuts your rate.','Les actions sous-jacentes ne cotent que <b>09:30–16:00 NY</b>. KUDAN ne dort jamais — le LTV se resserre quand l\'oracle peut gapper, et les tickers volatils prennent un haircut (xMSTR tourne à 75% du barème). Staker du <b>$KUDAN</b> monte ton plafond et baisse ton taux.'],
+ ['#risk h2',0,'The clock is <span class="g">part of the collateral.</span>','L\'horloge fait <span class="g">partie du collatéral.</span>'],
+ ['#risk .sub',0,'Every other lending market prices utilization. KUDAN also prices <b style="color:var(--paper)">time</b> — because a stock that can gap 12% at Monday\'s open is not the same collateral on Saturday night.','Tous les autres marchés de lending pricent l\'utilisation. KUDAN price aussi <b style="color:var(--paper)">le temps</b> — parce qu\'une action qui peut gapper de 12% à l\'ouverture du lundi n\'est pas le même collatéral un samedi soir.'],
+ ['#risk .eyebrow',0,'<span class="kj">04</span> MARKET-HOURS RISK ENGINE','<span class="kj">04</span> MOTEUR DE RISQUE HORAIRE'],
+ ['.risk-item h4',0,'MARKET OPEN','MARCHÉ OUVERT'],
+ ['.risk-item h4',1,'AFTER HOURS','APRÈS CLÔTURE'],
+ ['.risk-item h4',2,'WEEKEND','WEEK-END'],
+ ['.risk-item h4',3,'EARNINGS WATCH · T-48H','ALERTE RÉSULTATS · T-48H'],
+ ['.risk-item p',0,'Oracle tracks live tape. Full leverage unlocked.','L\'oracle suit le carnet en direct. Levier max débloqué.'],
+ ['.risk-item p',1,'Thin ADR/futures signal. Buffer widens.','Signal ADR/futures mince. Le buffer s\'élargit.'],
+ ['.risk-item p',2,'62 hours of gap risk until Monday\'s bell.','62 heures de risque de gap jusqu\'à la cloche du lundi.'],
+ ['.risk-item p',3,'NVDA prints. The engine arms itself automatically.','NVDA publie. Le moteur s\'arme automatiquement.'],
+ ['#ranks .eyebrow',0,'<span class="kj">05</span> THE DAN SYSTEM','<span class="kj">05</span> LE SYSTÈME DAN'],
+ ['#ranks h2',0,'Nine ranks. <span class="g">One ladder.</span>','Neuf rangs. <span class="g">Une échelle.</span>'],
+ ['#ranks .sub',0,'Your health factor, mapped to the classical dan grades. Every position on KUDAN holds a rank — visible onchain, worn like a belt.','Ton health factor, mappé sur les grades dan classiques. Chaque position sur KUDAN porte un rang — visible onchain, porté comme une ceinture.'],
+ ['#token h2',0,'Not a governance sticker. <span class="g">A working part.</span>','Pas un sticker de gouvernance. <span class="g">Une pièce du moteur.</span>'],
+ ['#token .sub',0,'$KUDAN sits inside the machine: staked, it insures the Solana bridge as first-loss capital and earns real fees. Spent, it cuts your borrow rate −20%. Three revenue streams — interest spread, liquidation penalties, bridge fees — feed one flywheel.','Le $KUDAN vit dans la machine : staké, il assure le bridge Solana en capital first-loss et touche des fees réelles. Dépensé, il coupe ton taux d\'emprunt de −20%. Trois sources de revenus — spread d\'intérêts, pénalités de liquidation, fees de bridge — alimentent un seul flywheel.'],
+ ['#final h2',0,'Your silicon.<br><span class="g">Your liquidity. 24/7.</span>','Ton silicium.<br><span class="g">Ta liquidité. 24/7.</span>'],
+ ['#final .sub',0,'Mainnet live on Robinhood Chain. Connect your Robinhood Wallet and take the rank.','Mainnet en ligne sur Robinhood Chain. Connecte ton Robinhood Wallet et prends le rang.'],
+ ['#final .cta1',0,'LAUNCH KUDAN →','LANCER KUDAN →'],
+ ['#final .cta2',0,'JOIN THE DOJO · X','REJOINDRE LE DOJO · X'],
+ ['.legal',0,
+  'KUDAN is experimental software settled on Robinhood Chain, with collateral bridged from Solana. xStocks and Robinhood Stock Tokens are tokenized exposure products issued by third parties — not equity shares, no voting rights, unavailable to U.S. persons and restricted in some jurisdictions. Cross-chain bridges carry additional smart-contract and messaging risk, partially covered by the staked $KUDAN insurance pool. Nothing here is financial advice. Ranks can fall.',
+  'KUDAN est un logiciel expérimental réglé sur Robinhood Chain, avec du collatéral bridgé depuis Solana. Les xStocks et Stock Tokens Robinhood sont des produits d\'exposition tokenisés émis par des tiers — pas des actions, pas de droits de vote, indisponibles aux personnes U.S. et restreints dans certaines juridictions. Les bridges cross-chain portent un risque additionnel de smart contract et de messaging, partiellement couvert par le pool d\'assurance $KUDAN staké. Rien ici n\'est un conseil financier. Les rangs peuvent tomber.'],
+ ['#stack .eyebrow',0,'<span class="kj">+</span> WORKING WITH','<span class="kj">+</span> KUDAN EXPLOITE'],
+ ['#stack h2',0,'Built on rails <span class="g">that already won.</span>','Construit sur des rails <span class="g">qui ont déjà gagné.</span>'],
+ ['#stack .sub',0,'Everything KUDAN exploits is live, audited, public infrastructure — nothing custom where custom isn\'t needed.','Tout ce que KUDAN exploite est de l\'infrastructure publique, live et auditée — rien de custom là où le custom n\'est pas nécessaire.'],
+ ['.stack-fineprint',0,'Integrations of public, permissionless infrastructure — not partnerships or endorsements.','Intégrations d\'infrastructure publique et permissionless — pas des partenariats ni des endorsements.'],
+];
+let LANG='en';
+const langBtn=document.getElementById('langBtn');
+function applyLang(){
+  for(const [sel,idx,en,fr] of T){
+    const el=document.querySelectorAll(sel)[idx];
+    if(el)el.innerHTML=LANG==='en'?en:fr;
+  }
+  DESCS=LANG==='en'?DESCS_EN:DESCS_FR;
+  document.documentElement.lang=LANG;
+  langBtn.textContent=LANG==='en'?'FR':'EN';
+  sim();
+}
+langBtn.addEventListener('click',()=>{LANG=LANG==='en'?'fr':'en';applyLang();});
+</script>
+</body>
+</html>
