@@ -83,7 +83,9 @@ export default function Hero() {
           </Reveal>
           <Reveal as="p" className="hero-sub" html={t.heroSubHtml} />
           <Reveal className="hero-ctas">
-            <button className="cta1">{t.ctaDeposit}</button>
+            <a className="cta1" href="/app/bridge">
+              {t.ctaDeposit}
+            </a>
             <button className="cta2">{t.ctaDocs}</button>
           </Reveal>
           <Reveal className="hero-meta">

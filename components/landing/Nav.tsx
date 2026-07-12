@@ -39,7 +39,9 @@ export default function Nav() {
         >
           {lang === 'en' ? 'FR' : 'EN'}
         </button>
-        <button className="launch-btn">{t.launchApp}</button>
+        <a className="launch-btn" href="/app">
+          {t.launchApp}
+        </a>
       </div>
     </nav>
   );

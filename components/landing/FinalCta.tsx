@@ -21,7 +21,9 @@ export default function FinalCta() {
           {t.finalSub}
         </Reveal>
         <Reveal className="hero-ctas" style={{ justifyContent: 'center', marginTop: '38px' }}>
-          <button className="cta1">{t.finalCta1}</button>
+          <a className="cta1" href="/app">
+            {t.finalCta1}
+          </a>
           <button className="cta2">{t.finalCta2}</button>
         </Reveal>
       </div>
