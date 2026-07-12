@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useAccount } from 'wagmi';
+import { LiveProtocol } from '@/lib/protocol/live';
 import { useAppStore } from '@/lib/store';
 import { useAppLang } from '@/lib/useAppLang';
 import { readLiveEnv } from '@/lib/protocol/env';
@@ -29,6 +31,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const mode = useAppStore((s) => s.mode);
   const hydrate = useAppStore((s) => s.hydrate);
   const tick = useAppStore((s) => s.tick);
+  const protocol = useAppStore((s) => s.protocol);
+  const refresh = useAppStore((s) => s.refresh);
+  const { address } = useAccount();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -37,6 +42,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const id = setInterval(() => tick(), 2000);
     return () => clearInterval(id);
   }, [hydrate, tick]);
+
+  // Wire the connected EVM account into LIVE mode reads/writes.
+  useEffect(() => {
+    if (protocol instanceof LiveProtocol) {
+      protocol.setAccount(address ?? null);
+      void refresh();
+    }
+  }, [protocol, address, refresh]);
 
   const env = readLiveEnv();
 
