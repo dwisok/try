@@ -66,10 +66,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <WalletButtons />
         <button
           className="langbtn"
-          aria-label="Traduire la page / Translate page"
+          aria-label="Translate page / 翻译页面"
           onClick={toggle}
         >
-          {lang === 'en' ? 'FR' : 'EN'}
+          {lang === 'en' ? '中文' : 'EN'}
         </button>
       </nav>
 

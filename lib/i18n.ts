@@ -1,9 +1,8 @@
-export type Lang = 'en' | 'fr';
+export type Lang = 'en' | 'zh';
 
 /**
  * All translatable copy for the landing page. English is the default;
- * French is the alternate language, extracted verbatim from the source
- * page's inline T array.
+ * Simplified Chinese is the alternate language.
  * Keys suffixed `Html` contain trusted, author-controlled inline markup
  * (<b>, <span class="…">) preserved verbatim from the source page and are
  * rendered with dangerouslySetInnerHTML.
@@ -113,107 +112,106 @@ const en = {
 
 export type Dict = typeof en;
 
-const fr: Dict = {
-  navProtocol: 'PROTOCOLE',
-  navSimulator: 'SIMULATEUR',
-  navRisk: 'MOTEUR DE RISQUE',
-  launchApp: "LANCER L'APP →",
+const zh: Dict = {
+  navProtocol: '协议',
+  navSimulator: '模拟器',
+  navRisk: '风险引擎',
+  launchApp: '启动应用 →',
 
-  heroKicker: 'EN LIGNE SUR ROBINHOOD CHAIN · COLLATÉRAL BRIDGÉ DEPUIS SOLANA',
-  h1a: 'EMPRUNTE SUR',
-  h1b: 'LE SILICIUM.',
-  h1c: 'GARDE LE',
-  h1d: 'RANG.',
-  heroJpA: 'NEUVIÈME DAN — ',
-  heroJpB: 'le rang suprême',
-  heroJpC: ' — du lending',
+  heroKicker: '已上线 ROBINHOOD CHAIN · 抵押品自 SOLANA 跨链而来',
+  h1a: '以硅为抵，',
+  h1b: '借出流动性。',
+  h1c: '守住',
+  h1d: '段位。',
+  heroJpA: '九段 — ',
+  heroJpB: '最高段位',
+  heroJpC: ' — 的借贷协议',
   heroSubHtml:
-    "Dépose des <b>xStocks</b> — xNVDA, xTSLA, xAAPL, les actions tokenisées DEX-natives de Solana — bridgées via LayerZero, ou des <b>Stock Tokens</b> Robinhood en direct. Emprunte de l'<b>USDG</b> sur Robinhood Chain, 24/7. Stake du <b>$KUDAN</b> pour booster ton levier et assurer le bridge.",
-  ctaDeposit: 'DÉPOSER DES xSTOCKS →',
-  ctaDocs: 'LIRE LA DOC',
-  metaApr: "APR d'emprunt",
-  metaLtv: 'LTV max staké',
+    '存入 <b>xStocks</b> — xNVDA、xTSLA、xAAPL，Solana 上 DEX 原生的代币化股票 — 经 LayerZero 跨链，或直接存入 Robinhood <b>Stock Tokens</b>。在 Robinhood Chain 上 24/7 借入 <b>USDG</b>。质押 <b>$KUDAN</b> 提升杠杆并为跨链桥兜底。',
+  ctaDeposit: '存入 xSTOCKS →',
+  ctaDocs: '阅读文档',
+  metaApr: '借款年利率',
+  metaLtv: '质押后最高 LTV',
 
-  protocolEyebrow: 'LE PROTOCOLE',
-  protocolH2a: 'Quatre gestes.',
-  protocolH2b: 'Deux chaînes. Zéro horaires de marché.',
+  protocolEyebrow: '协议',
+  protocolH2a: '四步。',
+  protocolH2b: '两条链。没有交易时段。',
   protocolSubHtml:
-    'La liquidité la plus profonde des actions tokenisées vit sur les DEX Solana. Les rails financiers vivent sur Robinhood Chain. KUDAN relie les deux — et met le <b style="color:var(--paper)">$KUDAN</b> au travail à chaque étape.',
-  stepTitles: ['BRIDGE', 'DÉPÔT', 'EMPRUNT', 'TIENS TON RANG'],
+    '最深的代币化股票流动性在 Solana 的 DEX 上。金融结算轨道在 Robinhood Chain 上。KUDAN 把前者接入后者 — 并让 <b style="color:var(--paper)">$KUDAN</b> 在每一步发挥作用。',
+  stepTitles: ['跨链', '存入', '借款', '守住段位'],
   stepBodiesHtml: [
-    'Envoie tes <b>xStocks</b> (xNVDA, xTSLA, xAAPL…) depuis ton wallet Solana via <b>LayerZero</b>. Une tx — le collatéral atterrit sur Robinhood Chain. <span class="sol-badge">RAIL SOL</span>',
-    'xStocks bridgés — ou <b>Stock Tokens</b> Robinhood déposés en natif, sans bridge. Prix par double oracle <b>Chainlink × Pyth</b>. <span class="rh-badge">RAIL RH</span>',
-    "Tire de l'<b>USDG</b> jusqu'à ton LTV dynamique, streamé par bloc — <b>100ms</b>. Paie les intérêts en <b>$KUDAN</b> pour −20% de taux à vie.",
-    'Ton health factor est un <b>rang dan</b>. Passe sous le shodan et le moteur te rétrograde — liquidations via <b>Uniswap</b> sur Robinhood Chain, assurées par le <b>$KUDAN</b> staké.',
+    '将 <b>xStocks</b>（xNVDA、xTSLA、xAAPL…）从你的 Solana 钱包经 <b>LayerZero</b> 发送。一笔交易 — 抵押品落地 Robinhood Chain。<span class="sol-badge">SOL 轨道</span>',
+    '跨链而来的 xStocks — 或原生存入的 Robinhood <b>Stock Tokens</b>，无需跨链桥。由 <b>Chainlink × Pyth</b> 双预言机定价。<span class="rh-badge">RH 轨道</span>',
+    '按动态 LTV 上限提取 <b>USDG</b>，逐区块流式结算 — <b>100ms</b>。用 <b>$KUDAN</b> 支付利息，享受永久 −20% 利率。',
+    '你的健康因子就是<b>段位</b>。跌破初段，引擎会将你降级 — 清算经 Robinhood Chain 上的 <b>Uniswap</b> 执行，由质押的 <b>$KUDAN</b> 兜底。',
   ],
 
-  railsH2a: 'Liquidité Solana.',
-  railsH2b: 'Règlement Robinhood.',
+  railsH2a: 'Solana 的流动性。',
+  railsH2b: 'Robinhood 的结算。',
   railsSub:
-    "Les xStocks s'échangent sur les DEX Solana avec les carnets d'actions tokenisées les plus profonds de la crypto. KUDAN les verrouille là-bas, mint le collatéral canonique sur Robinhood Chain, et règle tout — dette, intérêts, liquidations — là où sont les rails financiers.",
+    'xStocks 在 Solana DEX 上交易，拥有加密世界最深的代币化股票盘口。KUDAN 在那里将其锁定，在 Robinhood Chain 上铸造规范抵押品，并把一切 — 债务、利息、清算 — 结算在金融轨道所在之处。',
 
-  stackEyebrow: 'KUDAN EXPLOITE',
-  stackH2a: 'Construit sur des rails ',
-  stackH2b: 'qui ont déjà gagné.',
+  stackEyebrow: '技术依托',
+  stackH2a: '建立在',
+  stackH2b: '已经胜出的轨道上。',
   stackSub:
-    "Tout ce que KUDAN exploite est de l'infrastructure publique, live et auditée — rien de custom là où le custom n'est pas nécessaire.",
-  stackFineprint:
-    "Intégrations d'infrastructure publique et permissionless — pas des partenariats ni des endorsements.",
+    'KUDAN 所依托的一切都是已上线、经审计的公共基础设施 — 不需要定制的地方绝不定制。',
+  stackFineprint: '仅为对公共无许可基础设施的集成 — 并非合作伙伴关系或背书。',
 
-  demoEyebrow: 'SIMULATEUR LIVE',
-  demoH2a: 'Teste ta position ',
-  demoH2b: "avant de l'ouvrir.",
+  demoEyebrow: '实时模拟器',
+  demoH2a: '开仓之前，',
+  demoH2b: '先跑一遍仓位。',
   demoSub:
-    'Le moteur de risque complet, dans ton navigateur. Choisis un xStock, bouge les sliders, change le régime, regarde ton rang évoluer.',
-  simDeposit: 'DÉPÔT ·',
-  simBorrow: 'EMPRUNT · % DU MAX',
-  simRegime: 'RÉGIME DE MARCHÉ',
+    '完整的风险引擎，就在你的浏览器里。选一只 xStock，拖动滑块，切换市场状态，看你的段位如何变化。',
+  simDeposit: '存入 ·',
+  simBorrow: '借款 · 占上限 %',
+  simRegime: '市场状态',
   simNoteHtml:
-    "Les actions sous-jacentes ne cotent que <b>09:30–16:00 NY</b>. KUDAN ne dort jamais — le LTV se resserre quand l'oracle peut gapper, et les tickers volatils prennent un haircut (xMSTR tourne à 75% du barème). Staker du <b>$KUDAN</b> monte ton plafond et baisse ton taux.",
+    '底层股票仅在<b>纽约时间 09:30–16:00</b> 交易。KUDAN 从不休市 — 预言机可能跳空时 LTV 收紧，高波动标的另有折减（xMSTR 按表值的 75% 执行）。质押 <b>$KUDAN</b> 可提高上限并降低利率。',
 
-  riskEyebrow: 'MOTEUR DE RISQUE HORAIRE',
-  riskH2a: "L'horloge fait ",
-  riskH2b: 'partie du collatéral.',
+  riskEyebrow: '交易时段风险引擎',
+  riskH2a: '时钟也是',
+  riskH2b: '抵押品的一部分。',
   riskSubHtml:
-    "Tous les autres marchés de lending pricent l'utilisation. KUDAN price aussi <b style=\"color:var(--paper)\">le temps</b> — parce qu'une action qui peut gapper de 12% à l'ouverture du lundi n'est pas le même collatéral un samedi soir.",
+    '其他借贷市场只为利用率定价。KUDAN 还为<b style="color:var(--paper)">时间</b>定价 — 因为一只周一开盘可能跳空 12% 的股票，和周六深夜的它不是同一种抵押品。',
   riskItems: [
-    { h: 'MARCHÉ OUVERT', p: "L'oracle suit le carnet en direct. Levier max débloqué." },
-    { h: 'APRÈS CLÔTURE', p: "Signal ADR/futures mince. Le buffer s'élargit." },
-    { h: 'WEEK-END', p: "62 heures de risque de gap jusqu'à la cloche du lundi." },
-    { h: 'ALERTE RÉSULTATS · T-48H', p: "NVDA publie. Le moteur s'arme automatiquement." },
+    { h: '开盘时段', p: '预言机跟踪实时盘口。杠杆全开。' },
+    { h: '盘后时段', p: 'ADR/期货信号稀薄。缓冲加宽。' },
+    { h: '周末', p: '距周一开盘钟声还有 62 小时的跳空风险。' },
+    { h: '财报警戒 · T-48H', p: 'NVDA 发布财报。引擎自动进入戒备。' },
   ],
 
-  ranksEyebrow: 'LE SYSTÈME DAN',
-  ranksH2a: 'Neuf rangs. ',
-  ranksH2b: 'Une échelle.',
+  ranksEyebrow: '段位体系',
+  ranksH2a: '九个段位。',
+  ranksH2b: '一条天梯。',
   ranksSub:
-    'Ton health factor, mappé sur les grades dan classiques. Chaque position sur KUDAN porte un rang — visible onchain, porté comme une ceinture.',
+    '你的健康因子，映射到古典段位等级。KUDAN 上的每个仓位都持有段位 — 链上可见，如腰带般佩戴。',
 
-  tokenH2a: 'Pas un sticker de gouvernance. ',
-  tokenH2b: 'Une pièce du moteur.',
+  tokenH2a: '不是治理贴纸。',
+  tokenH2b: '是机器的部件。',
   tokenSub:
-    "Le $KUDAN vit dans la machine : staké, il assure le bridge Solana en capital first-loss et touche des fees réelles. Dépensé, il coupe ton taux d'emprunt de −20%. Trois sources de revenus — spread d'intérêts, pénalités de liquidation, fees de bridge — alimentent un seul flywheel.",
+    '$KUDAN 装在机器内部：质押时，它作为第一损失资本为 Solana 跨链桥承保，并赚取真实费用；消耗时，它把你的借款利率降低 −20%。三条收入流 — 利差、清算罚金、跨链费 — 汇入同一个飞轮。',
 
-  finalH2a: 'Ton silicium.',
-  finalH2b: 'Ta liquidité. 24/7.',
-  finalSub: 'Mainnet en ligne sur Robinhood Chain. Connecte ton Robinhood Wallet et prends le rang.',
-  finalCta1: 'LANCER KUDAN →',
-  finalCta2: 'REJOINDRE LE DOJO · X',
+  finalH2a: '你的硅片。',
+  finalH2b: '你的流动性。24/7。',
+  finalSub: '主网已上线 Robinhood Chain。连接你的 Robinhood 钱包，拿下段位。',
+  finalCta1: '启动 KUDAN →',
+  finalCta2: '加入道场 · X',
 
   legal:
-    "KUDAN est un logiciel expérimental réglé sur Robinhood Chain, avec du collatéral bridgé depuis Solana. Les xStocks et Stock Tokens Robinhood sont des produits d'exposition tokenisés émis par des tiers — pas des actions, pas de droits de vote, indisponibles aux personnes U.S. et restreints dans certaines juridictions. Les bridges cross-chain portent un risque additionnel de smart contract et de messaging, partiellement couvert par le pool d'assurance $KUDAN staké. Rien ici n'est un conseil financier. Les rangs peuvent tomber.",
+    'KUDAN 是在 Robinhood Chain 上结算的实验性软件，抵押品自 Solana 跨链而来。xStocks 与 Robinhood Stock Tokens 是第三方发行的代币化敞口产品 — 不是股票，无投票权，不向美国人士提供，并在部分司法辖区受限。跨链桥带来额外的智能合约与消息传递风险，由质押的 $KUDAN 保险池部分覆盖。本页任何内容均非投资建议。段位会掉。',
 
   descs: [
-    'Sur le fil. Une bougie rouge de la vente forcée.',
-    'Glace fine. Un simple repli te rétrograde.',
-    'Survit à -10%, pas à un mauvais print.',
-    'Levier standard. Attention aux earnings.',
-    'Position équilibrée. De la marge pour la volatilité.',
-    'Marge confortable. Un gap de -30% passe.',
-    'Garde solide. Le régime week-end te touche à peine.',
-    'Quasi inébranlable. Conçu pour les cygnes noirs.',
-    'Rang maximum. La position domine le marché.',
+    '悬在边缘。离强平只差一根红K线。',
+    '薄冰之上。一次普通回调就会降级。',
+    '扛得住 10% 的回撤，扛不住一份坏财报。',
+    '标准杠杆。财报周要小心。',
+    '姿态均衡。给波动留了余地。',
+    '边际从容。跌 30% 的跳空也能活下来。',
+    '守势坚固。周末状态几乎碰不到你。',
+    '近乎不可动摇。为黑天鹅而建。',
+    '最高段位。仓位凌驾于市场之上。',
   ],
 };
 
-export const dict: Record<Lang, Dict> = { en, fr };
+export const dict: Record<Lang, Dict> = { en, zh };

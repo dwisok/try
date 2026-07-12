@@ -34,10 +34,10 @@ export default function Nav() {
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
         <button
           className="lang-btn"
-          aria-label="Traduire la page / Translate page"
+          aria-label="Translate page / 翻译页面"
           onClick={toggle}
         >
-          {lang === 'en' ? 'FR' : 'EN'}
+          {lang === 'en' ? '中文' : 'EN'}
         </button>
         <a className="launch-btn" href="/app">
           {t.launchApp}

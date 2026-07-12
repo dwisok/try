@@ -24,7 +24,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'en' || saved === 'fr') setLang(saved);
+    if (saved === 'en' || saved === 'zh') setLang(saved);
   }, []);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const toggle = useCallback(() => {
-    setLang((l) => (l === 'en' ? 'fr' : 'en'));
+    setLang((l) => (l === 'en' ? 'zh' : 'en'));
   }, []);
 
   return <LangContext.Provider value={{ lang, toggle }}>{children}</LangContext.Provider>;
