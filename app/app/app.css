@@ -142,6 +142,15 @@
 .ubar{width:90px;height:5px;background:var(--ink);border:1px solid var(--line);position:relative}
 .ubar i{position:absolute;inset:0;right:auto;background:linear-gradient(90deg,var(--nv),var(--rh))}
 
+/* dashboard: ring + health column */
+.dash-grid{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:26px;align-items:center}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr}}
+
+/* dashboard ring — constrain the SVG (Safari blows up viewBox-only
+   SVGs inside grids without an explicit width) */
+.ringbox{display:grid;place-items:center;min-width:0}
+.ringbox svg{width:100%;max-width:300px;height:auto;overflow:visible;display:block}
+
 /* health bar */
 .hbar{height:8px;background:var(--ink);border:1px solid var(--line2);position:relative;margin:10px 0 6px}
 .hbar i{position:absolute;inset:0;right:auto;background:linear-gradient(90deg,var(--danger),var(--nv) 35%,var(--rh));transition:width .5s}

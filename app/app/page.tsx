@@ -91,20 +91,15 @@ export default function Dashboard() {
         </div>
       ) : (
         <>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(220px, 300px) 1fr',
-              gap: 26,
-              alignItems: 'center',
-            }}
-          >
-            <RingGauge
-              hf={position.hf}
-              rank={position.debtUsd > 0 ? position.rank : 9}
-              danger={position.liquidatable}
-              label={position.debtUsd > 0 ? position.rankName : ta.dashNoDebt}
-            />
+          <div className="dash-grid">
+            <div className="ringbox">
+              <RingGauge
+                hf={position.hf}
+                rank={position.debtUsd > 0 ? position.rank : 9}
+                danger={position.liquidatable}
+                label={position.debtUsd > 0 ? position.rankName : ta.dashNoDebt}
+              />
+            </div>
             <div>
               <div className="sec-title">{ta.dashHealth}</div>
               <div className="hbar">
