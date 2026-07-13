@@ -183,13 +183,17 @@ contract KudanStaking is Ownable2Step, ReentrancyGuard {
     }
 
     /// @notice Vault-callable: stream USDG fees to active stakers.
-    function notifyFee(uint256 amount) external nonReentrant {
+    /// @return accepted USDG actually pulled and distributed. Zero when
+    /// there are no active shares — the caller must NOT treat the fee as
+    /// paid in that case (see KudanVault.harvestFees).
+    function notifyFee(uint256 amount) external nonReentrant returns (uint256 accepted) {
         if (msg.sender != vault) revert NotVault();
         uint256 activeShares = totalShares - totalCoolingShares;
-        if (amount == 0 || activeShares == 0) return;
+        if (amount == 0 || activeShares == 0) return 0;
         usdg.safeTransferFrom(msg.sender, address(this), amount);
         accFeePerShare += amount * ACC_PRECISION / activeShares;
         emit FeesNotified(amount);
+        return amount;
     }
 
     function claimFees() external nonReentrant {

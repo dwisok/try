@@ -3,6 +3,7 @@ pragma solidity 0.8.24;
 
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {ERC4626} from "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
@@ -56,6 +57,9 @@ contract KudanVault is ERC4626, Ownable2Step, ReentrancyGuard {
     uint256 public constant WAD = 1e18;
     uint256 public constant DEAD_SHARES = 1e3;
     address public constant DEAD_ADDRESS = address(0xdead);
+    /// @dev Residual collateral value (USD, 1e18) below which an insolvent
+    /// position is treated as fully drained for bad-debt socialization.
+    uint256 public constant BAD_DEBT_DUST = 1e18;
 
     // ── Wiring ──────────────────────────────────────────────────────────
 
@@ -134,6 +138,8 @@ contract KudanVault is ERC4626, Ownable2Step, ReentrancyGuard {
     error IsPaused();
     error NotGuardian();
     error SeedTooSmall();
+    error BadDecimals();
+    error BadTwap();
 
     modifier whenNotPaused() {
         if (paused) revert IsPaused();
@@ -150,6 +156,10 @@ contract KudanVault is ERC4626, Ownable2Step, ReentrancyGuard {
         ITwapSource twap_,
         address buybackAccumulator_
     ) ERC4626(usdg_) ERC20("Kudan USDG Vault", "kUSDG") Ownable(timelock) {
+        // Collateral is valued in 1e18 USD and compared directly against
+        // USDG-denominated debt with no decimal normalization — a non-18
+        // USDG would break HF/LTV by orders of magnitude.
+        if (IERC20Metadata(address(usdg_)).decimals() != 18) revert BadDecimals();
         usdg = usdg_;
         kudan = kudan_;
         oracle = oracle_;
@@ -400,6 +410,7 @@ contract KudanVault is ERC4626, Ownable2Step, ReentrancyGuard {
             uint256 interest = interestOwedK[msg.sender];
             if (interest > 0) {
                 uint256 px = twap.kudanPriceUsdg();
+                if (px == 0) revert BadTwap();
                 kudanPaid = interest * WAD / px;
                 interestOwedK[msg.sender] = 0;
                 kudan.safeTransferFrom(msg.sender, buybackAccumulator, kudanPaid);
@@ -436,13 +447,22 @@ contract KudanVault is ERC4626, Ownable2Step, ReentrancyGuard {
             cash -= buyback;
             usdg.safeTransfer(buybackAccumulator, buyback);
         }
+        // Only stream the staking cut when there are active stakers to
+        // receive it — otherwise it would leak into LP share price. The
+        // acceptance is decided from views up front so the ledger debit
+        // (effect) precedes the notifyFee interaction (CEI).
         uint256 stream = Math.min(feesOwedStaking, cash);
-        if (stream > 0) {
-            feesOwedStaking -= stream;
-            usdg.forceApprove(address(staking), stream);
-            staking.notifyFee(stream);
+        uint256 activeShares = staking.totalShares() - staking.totalCoolingShares();
+        uint256 streamed = activeShares > 0 ? stream : 0;
+        if (streamed > 0) {
+            feesOwedStaking -= streamed;
+            usdg.forceApprove(address(staking), streamed);
+            // Return value ignored: with activeShares > 0 checked above,
+            // notifyFee accepts exactly `streamed`.
+            // slither-disable-next-line unused-return
+            staking.notifyFee(streamed);
         }
-        if (buyback > 0 || stream > 0) emit FeesHarvested(buyback, stream);
+        if (buyback > 0 || streamed > 0) emit FeesHarvested(buyback, streamed);
     }
 
     // ── Position views ──────────────────────────────────────────────────
@@ -577,11 +597,18 @@ contract KudanVault is ERC4626, Ownable2Step, ReentrancyGuard {
         uint256 debt = debtOf(user);
         // slither-disable-next-line incorrect-equality
         if (debt == 0) return;
+        // Socialize once remaining collateral VALUE is negligible — not
+        // when units hit exactly zero. Checking units let a borrower strand
+        // the write-off forever with 1 wei of dust in a second market.
         address[] memory tokens = _userMarkets[user];
+        uint256 residualValue = 0;
         for (uint256 i = 0; i < tokens.length; i++) {
-            if (collateralOf[user][tokens[i]] != 0) return;
+            uint256 units = collateralOf[user][tokens[i]];
+            if (units == 0) continue;
+            residualValue += units * oracle.price(tokens[i]) / WAD;
+            if (residualValue >= BAD_DEBT_DUST) return;
         }
-        // Zero collateral, positive debt: socialize.
+        // Negligible collateral, positive debt: socialize.
         uint256 debtU = borrowSharesU[user] * borrowIndexU / WAD;
         if (debtU > 0) {
             totalBorrowSharesU -= borrowSharesU[user];
@@ -594,7 +621,9 @@ contract KudanVault is ERC4626, Ownable2Step, ReentrancyGuard {
         }
         interestOwedK[user] = 0;
 
-        uint256 kudanEquiv = debt * WAD / twap.kudanPriceUsdg();
+        uint256 px = twap.kudanPriceUsdg();
+        if (px == 0) revert BadTwap();
+        uint256 kudanEquiv = debt * WAD / px;
         uint256 slashed = staking.slash(kudanEquiv);
         emit BadDebt(user, debt, slashed);
     }
