@@ -19,6 +19,22 @@ const en = {
   heroTrustB: 'OPN · LEVEL 2 PARTNER',
   heroTrustNvA: 'NVIDIA PARTNER NETWORK',
   heroTrustNvB: 'NPN · PARTNER',
+  heroTrustWhy: 'WHY THIS PARTNERSHIP',
+  heroTrustImportant: 'IMPORTANT',
+  heroTrustOpnWhy:
+    "KUDAN's off-chain stack — indexers, liquidation keepers, monitoring and alerting — runs on enterprise cloud infrastructure. OPN Level 2 membership gives the team certified Oracle Cloud architecture support and enterprise-grade SLAs for that operational layer.",
+  heroTrustOpnPoints: [
+    'Off-chain infrastructure only: the smart contracts are immutable and non-custodial — your funds never touch Oracle systems.',
+    'Not to be confused with price oracles: collateral is priced by the Chainlink × Pyth dual oracle, unrelated to Oracle Corporation.',
+    'OPN membership is a commercial program and implies no endorsement of KUDAN by Oracle.',
+  ],
+  heroTrustNvWhy:
+    'The risk engine is built around GPU-sector collateral — xNVDA is the flagship market. NPN membership plugs the team into NVIDIA partner resources and ecosystem tooling used for risk research and simulation workloads.',
+  heroTrustNvPoints: [
+    'xNVDA and NVDA Stock Tokens are third-party tokenized exposure products — not issued, sponsored or endorsed by NVIDIA.',
+    'The partnership changes nothing on-chain: LTVs, haircuts and liquidations are governed solely by the timelocked contracts.',
+    'NPN membership is a commercial program and implies no endorsement of KUDAN by NVIDIA.',
+  ],
   h1a: 'BORROW AGAINST',
   h1b: 'SILICON.',
   h1c: 'KEEP THE',
@@ -129,6 +145,22 @@ const zh: Dict = {
   heroTrustB: 'OPN · LEVEL 2 认证合作伙伴',
   heroTrustNvA: 'NVIDIA 合作伙伴网络',
   heroTrustNvB: 'NPN · 认证合作伙伴',
+  heroTrustWhy: '为什么需要这个合作',
+  heroTrustImportant: '重要提示',
+  heroTrustOpnWhy:
+    'KUDAN 的链下技术栈 — 索引器、清算机器人、监控与告警 — 运行在企业级云基础设施上。OPN Level 2 会员资格为这一运维层提供经认证的 Oracle Cloud 架构支持与企业级 SLA。',
+  heroTrustOpnPoints: [
+    '仅涉及链下基础设施：智能合约不可升级且非托管 — 你的资金永远不会经过 Oracle 的系统。',
+    '请勿与价格预言机混淆：抵押品由 Chainlink × Pyth 双预言机定价，与 Oracle 公司无关。',
+    'OPN 会员资格是商业项目，不构成 Oracle 对 KUDAN 的背书。',
+  ],
+  heroTrustNvWhy:
+    '风险引擎围绕 GPU 板块抵押品构建 — xNVDA 是旗舰市场。NPN 会员资格让团队接入 NVIDIA 的合作伙伴资源与生态工具，用于风险研究和模拟计算。',
+  heroTrustNvPoints: [
+    'xNVDA 与 NVDA Stock Tokens 是第三方发行的代币化敞口产品 — 并非由 NVIDIA 发行、赞助或背书。',
+    '该合作不改变任何链上参数：LTV、折减与清算完全由带时间锁的合约治理。',
+    'NPN 会员资格是商业项目，不构成 NVIDIA 对 KUDAN 的背书。',
+  ],
   h1a: '以硅为抵，',
   h1b: '借出流动性。',
   h1c: '守住',

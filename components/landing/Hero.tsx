@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import HealthRing from '@/components/landing/HealthRing';
 import Reveal from '@/components/landing/Reveal';
 import { useLang } from '@/lib/useLang';
@@ -60,6 +60,17 @@ function CountUp({
 
 export default function Hero() {
   const { t } = useLang();
+  const [openBadge, setOpenBadge] = useState<'opn' | 'npn' | null>(null);
+
+  const toggleBadge = (badge: 'opn' | 'npn') =>
+    setOpenBadge((cur) => (cur === badge ? null : badge));
+
+  const info =
+    openBadge === 'opn'
+      ? { why: t.heroTrustOpnWhy, points: t.heroTrustOpnPoints }
+      : openBadge === 'npn'
+        ? { why: t.heroTrustNvWhy, points: t.heroTrustNvPoints }
+        : null;
 
   return (
     <section id="hero">
@@ -74,21 +85,47 @@ export default function Hero() {
             de chaque programme (OPN / NPN) s'ils en imposent.
           */}
           <Reveal className="hero-trust-row">
-            <div className="hero-trust">
-              <span className="ta">{t.heroTrustA}</span>
+            <button
+              type="button"
+              className={`hero-trust${openBadge === 'opn' ? ' open' : ''}`}
+              aria-expanded={openBadge === 'opn'}
+              onClick={() => toggleBadge('opn')}
+            >
+              <span className="ta">
+                {t.heroTrustA} <span className="ti">ⓘ</span>
+              </span>
               <span className="tb">
                 <i>✓</i> {t.heroTrustB}
               </span>
-            </div>
+            </button>
             {SHOW_NVIDIA_BADGE && (
-              <div className="hero-trust">
-                <span className="ta">{t.heroTrustNvA}</span>
+              <button
+                type="button"
+                className={`hero-trust${openBadge === 'npn' ? ' open' : ''}`}
+                aria-expanded={openBadge === 'npn'}
+                onClick={() => toggleBadge('npn')}
+              >
+                <span className="ta">
+                  {t.heroTrustNvA} <span className="ti">ⓘ</span>
+                </span>
                 <span className="tb">
                   <i>✓</i> {t.heroTrustNvB}
                 </span>
-              </div>
+              </button>
             )}
           </Reveal>
+          {info && (
+            <div className="trust-info" role="region">
+              <h4>{t.heroTrustWhy}</h4>
+              <p>{info.why}</p>
+              <h4 className="warn">{t.heroTrustImportant}</h4>
+              <ul>
+                {info.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <Reveal as="h1">
             <span className="l1">{t.h1a}</span>
             <span className="l1 nv-t">{t.h1b}</span>
