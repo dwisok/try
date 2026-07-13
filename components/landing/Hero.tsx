@@ -84,34 +84,37 @@ export default function Hero() {
             Badges partenaires — libellés à aligner sur les brand guidelines
             de chaque programme (OPN / NPN) s'ils en imposent.
           */}
-          <Reveal className="hero-trust-row">
+          <Reveal className="trust-bar">
             <button
               type="button"
-              className={`hero-trust${openBadge === 'opn' ? ' open' : ''}`}
+              className={`seg${openBadge === 'opn' ? ' open' : ''}`}
               aria-expanded={openBadge === 'opn'}
               onClick={() => toggleBadge('opn')}
             >
-              <span className="ta">
-                {t.heroTrustA} <span className="ti">ⓘ</span>
-              </span>
+              <span className="ta">{t.heroTrustA}</span>
               <span className="tb">
-                <i>✓</i> {t.heroTrustB}
+                <i>✓</i>
+                {t.heroTrustB}
+                <span className="ti">ⓘ</span>
               </span>
             </button>
             {SHOW_NVIDIA_BADGE && (
-              <button
-                type="button"
-                className={`hero-trust${openBadge === 'npn' ? ' open' : ''}`}
-                aria-expanded={openBadge === 'npn'}
-                onClick={() => toggleBadge('npn')}
-              >
-                <span className="ta">
-                  {t.heroTrustNvA} <span className="ti">ⓘ</span>
-                </span>
-                <span className="tb">
-                  <i>✓</i> {t.heroTrustNvB}
-                </span>
-              </button>
+              <>
+                <span className="sep" />
+                <button
+                  type="button"
+                  className={`seg${openBadge === 'npn' ? ' open' : ''}`}
+                  aria-expanded={openBadge === 'npn'}
+                  onClick={() => toggleBadge('npn')}
+                >
+                  <span className="ta">{t.heroTrustNvA}</span>
+                  <span className="tb">
+                    <i>✓</i>
+                    {t.heroTrustNvB}
+                    <span className="ti">ⓘ</span>
+                  </span>
+                </button>
+              </>
             )}
           </Reveal>
           {info && (
