@@ -422,6 +422,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink)
 .ts{border:1px solid var(--line);background:var(--ink2);padding:18px;text-align:center}
 .ts .v2{font-family:var(--disp);font-weight:800;font-size:20px;color:var(--nv)}
 .ts .k2{font-size:9px;letter-spacing:.2em;color:var(--dimmer)}
+.tok-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+.tok-ctas .cta1{font-size:11px;padding:13px 24px}
+.tok-ctas .cta2{font-size:11px;padding:12px 22px}
 
 /* ---------- final cta + footer ---------- */
 #final{text-align:center;padding:150px 0 120px;position:relative;overflow:hidden}

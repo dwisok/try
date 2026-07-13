@@ -14,6 +14,9 @@ const ITEMS = (
       xAAPL <b>$254.30</b> <span className="up">▲ 0.44%</span>
     </div>
     <div className="ticker-item">
+      $KUDAN <b>$0.50</b> <span className="up">▲ 3.16%</span>
+    </div>
+    <div className="ticker-item">
       BRIDGED FROM SOLANA <b>$9.7M</b> <span className="up">▲ 12%</span>
     </div>
     <div className="ticker-item">

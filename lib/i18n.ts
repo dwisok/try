@@ -109,6 +109,9 @@ const en = {
   tokenSub:
     '$KUDAN sits inside the machine: staked, it insures the Solana bridge as first-loss capital and earns real fees. Spent, it cuts your borrow rate −20%. Three revenue streams — interest spread, liquidation penalties, bridge fees — feed one flywheel.',
 
+  tokenCta1: 'STAKE $KUDAN →',
+  tokenCta2: 'TOKEN DOCS',
+
   finalH2a: 'Your silicon.',
   finalH2b: 'Your liquidity. 24/7.',
   finalSub: 'Mainnet live on Robinhood Chain. Connect your Robinhood Wallet and take the rank.',
@@ -233,6 +236,9 @@ const zh: Dict = {
   tokenH2b: '是机器的部件。',
   tokenSub:
     '$KUDAN 装在机器内部：质押时，它作为第一损失资本为 Solana 跨链桥承保，并赚取真实费用；消耗时，它把你的借款利率降低 −20%。三条收入流 — 利差、清算罚金、跨链费 — 汇入同一个飞轮。',
+
+  tokenCta1: '质押 $KUDAN →',
+  tokenCta2: '代币文档',
 
   finalH2a: '你的硅片。',
   finalH2b: '你的流动性。24/7。',

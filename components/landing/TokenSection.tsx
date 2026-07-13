@@ -147,6 +147,14 @@ export default function TokenSection() {
                 <div className="k2">FEES → BUYBACK</div>
               </div>
             </div>
+            <div className="tok-ctas">
+              <a className="cta1" href="/app/stake">
+                {t.tokenCta1}
+              </a>
+              <a className="cta2" href="/docs#doc-7">
+                {t.tokenCta2}
+              </a>
+            </div>
           </div>
         </Reveal>
       </div>
