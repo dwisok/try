@@ -14,7 +14,7 @@ export default function Footer() {
           </a>
           <div className="fl">
             <a href="/docs">DOCS</a>
-            <a href="#">AUDIT</a>
+            <a href="/audit">AUDIT</a>
             <a href="#">GITHUB</a>
             <a href="#">X / TWITTER</a>
           </div>
