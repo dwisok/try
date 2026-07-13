@@ -11,6 +11,7 @@ const en = {
   navProtocol: 'PROTOCOL',
   navSimulator: 'SIMULATOR',
   navRisk: 'RISK ENGINE',
+  navDocs: 'DOCS',
   launchApp: 'LAUNCH APP →',
 
   heroKicker: 'LIVE ON ROBINHOOD CHAIN · COLLATERAL BRIDGED FROM SOLANA',
@@ -116,6 +117,7 @@ const zh: Dict = {
   navProtocol: '协议',
   navSimulator: '模拟器',
   navRisk: '风险引擎',
+  navDocs: '文档',
   launchApp: '启动应用 →',
 
   heroKicker: '已上线 ROBINHOOD CHAIN · 抵押品自 SOLANA 跨链而来',

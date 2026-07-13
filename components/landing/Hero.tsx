@@ -86,7 +86,9 @@ export default function Hero() {
             <a className="cta1" href="/app/bridge">
               {t.ctaDeposit}
             </a>
-            <button className="cta2">{t.ctaDocs}</button>
+            <a className="cta2" href="/docs">
+              {t.ctaDocs}
+            </a>
           </Reveal>
           <Reveal className="hero-meta">
             <div className="hm">

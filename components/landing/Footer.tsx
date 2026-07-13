@@ -13,7 +13,7 @@ export default function Footer() {
             <span className="seal">九</span>KUDAN <small>九段</small>
           </a>
           <div className="fl">
-            <a href="#">DOCS</a>
+            <a href="/docs">DOCS</a>
             <a href="#">AUDIT</a>
             <a href="#">GITHUB</a>
             <a href="#">X / TWITTER</a>

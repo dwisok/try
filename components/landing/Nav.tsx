@@ -7,27 +7,31 @@ export default function Nav() {
 
   return (
     <nav>
-      <a className="logo" href="#top">
+      <a className="logo" href="/">
         <span className="seal">九</span>
         KUDAN <small>九段</small>
       </a>
       <div className="nav-links">
-        <a href="#protocol">
+        <a href="/#protocol">
           <span>01</span>
           {t.navProtocol}
         </a>
-        <a href="#rails">
+        <a href="/#rails">
           <span>02</span>RAILS
         </a>
-        <a href="#demo">
+        <a href="/#demo">
           <span>03</span>
           {t.navSimulator}
         </a>
-        <a href="#risk">
+        <a href="/#risk">
           <span>04</span>
           {t.navRisk}
         </a>
-        <a href="#token">
+        <a href="/docs">
+          <span>05</span>
+          {t.navDocs}
+        </a>
+        <a href="/#token">
           <span>06</span>$KUDAN
         </a>
       </div>
