@@ -5,6 +5,13 @@ import HealthRing from '@/components/landing/HealthRing';
 import Reveal from '@/components/landing/Reveal';
 import { useLang } from '@/lib/useLang';
 
+/**
+ * Passer à true UNIQUEMENT une fois l'agrément NVIDIA Partner Network
+ * (NPN) finalisé — afficher le badge avant serait une fausse déclaration
+ * envers les utilisateurs.
+ */
+const SHOW_NVIDIA_BADGE = false;
+
 function CountUp({
   value,
   prefix = '',
@@ -63,14 +70,24 @@ export default function Hero() {
             {t.heroKicker}
           </Reveal>
           {/*
-            Badge partenaire OPN (Oracle PartnerNetwork · Level 2) — libellé à
-            aligner sur les brand guidelines OPN si Oracle en impose un.
+            Badges partenaires — libellés à aligner sur les brand guidelines
+            de chaque programme (OPN / NPN) s'ils en imposent.
           */}
-          <Reveal className="hero-trust">
-            <span className="ta">{t.heroTrustA}</span>
-            <span className="tb">
-              <i>✓</i> {t.heroTrustB}
-            </span>
+          <Reveal className="hero-trust-row">
+            <div className="hero-trust">
+              <span className="ta">{t.heroTrustA}</span>
+              <span className="tb">
+                <i>✓</i> {t.heroTrustB}
+              </span>
+            </div>
+            {SHOW_NVIDIA_BADGE && (
+              <div className="hero-trust">
+                <span className="ta">{t.heroTrustNvA}</span>
+                <span className="tb">
+                  <i>✓</i> {t.heroTrustNvB}
+                </span>
+              </div>
+            )}
           </Reveal>
           <Reveal as="h1">
             <span className="l1">{t.h1a}</span>
