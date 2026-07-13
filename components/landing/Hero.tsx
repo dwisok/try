@@ -63,12 +63,15 @@ export default function Hero() {
             {t.heroKicker}
           </Reveal>
           {/*
-            EMPLACEMENT BADGE PARTENAIRE — ne rien afficher tant que l'accord
-            n'est pas public. Une fois le contrat NPN vérifiable (portail
-            partenaires ou page publique du site), insérer ici le badge au
-            libellé exact imposé par les brand guidelines NVIDIA, et mettre à
-            jour stackFineprint + legal dans lib/i18n.ts en cohérence.
+            Badge partenaire OPN (Oracle PartnerNetwork · Level 2) — libellé à
+            aligner sur les brand guidelines OPN si Oracle en impose un.
           */}
+          <Reveal className="hero-trust">
+            <span className="ta">{t.heroTrustA}</span>
+            <span className="tb">
+              <i>✓</i> {t.heroTrustB}
+            </span>
+          </Reveal>
           <Reveal as="h1">
             <span className="l1">{t.h1a}</span>
             <span className="l1 nv-t">{t.h1b}</span>

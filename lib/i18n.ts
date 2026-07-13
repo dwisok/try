@@ -15,6 +15,8 @@ const en = {
   launchApp: 'LAUNCH APP →',
 
   heroKicker: 'LIVE ON ROBINHOOD CHAIN · COLLATERAL BRIDGED FROM SOLANA',
+  heroTrustA: 'ORACLE PARTNERNETWORK',
+  heroTrustB: 'OPN · LEVEL 2 PARTNER',
   h1a: 'BORROW AGAINST',
   h1b: 'SILICON.',
   h1c: 'KEEP THE',
@@ -53,7 +55,7 @@ const en = {
   stackSub:
     "Everything KUDAN exploits is live, audited, public infrastructure — nothing custom where custom isn't needed.",
   stackFineprint:
-    'Integrations of public, permissionless infrastructure — not partnerships or endorsements.',
+    'Integrations of public, permissionless infrastructure — not partnerships or endorsements. Oracle PartnerNetwork (OPN) membership is a separate commercial program and implies no endorsement of this protocol.',
 
   demoEyebrow: 'LIVE SIMULATOR',
   demoH2a: 'Run a position ',
@@ -121,6 +123,8 @@ const zh: Dict = {
   launchApp: '启动应用 →',
 
   heroKicker: '已上线 ROBINHOOD CHAIN · 抵押品自 SOLANA 跨链而来',
+  heroTrustA: 'ORACLE 合作伙伴网络',
+  heroTrustB: 'OPN · LEVEL 2 认证合作伙伴',
   h1a: '以硅为抵，',
   h1b: '借出流动性。',
   h1c: '守住',
@@ -158,7 +162,7 @@ const zh: Dict = {
   stackH2b: '已经胜出的轨道上。',
   stackSub:
     'KUDAN 所依托的一切都是已上线、经审计的公共基础设施 — 不需要定制的地方绝不定制。',
-  stackFineprint: '仅为对公共无许可基础设施的集成 — 并非合作伙伴关系或背书。',
+  stackFineprint: '仅为对公共无许可基础设施的集成 — 并非合作伙伴关系或背书。Oracle 合作伙伴网络（OPN）会员资格为独立的商业项目，不构成对本协议的背书。',
 
   demoEyebrow: '实时模拟器',
   demoH2a: '开仓之前，',
