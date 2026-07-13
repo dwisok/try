@@ -14,7 +14,7 @@ const en = {
   navDocs: 'DOCS',
   launchApp: 'LAUNCH APP →',
 
-  heroKicker: 'LIVE ON ROBINHOOD CHAIN · COLLATERAL BRIDGED FROM SOLANA',
+  heroKicker: 'KUDAN — LAUNCHING SOON ON ROBINHOOD CHAIN · COLLATERAL BRIDGED FROM SOLANA',
   heroTrustA: 'ORACLE PARTNERNETWORK',
   heroTrustB: 'OPN · LEVEL 2 PARTNER',
   heroTrustNvA: 'NVIDIA PARTNER NETWORK',
@@ -114,7 +114,7 @@ const en = {
 
   finalH2a: 'Your silicon.',
   finalH2b: 'Your liquidity. 24/7.',
-  finalSub: 'Mainnet live on Robinhood Chain. Connect your Robinhood Wallet and take the rank.',
+  finalSub: 'Mainnet launching soon on Robinhood Chain. Connect your Robinhood Wallet and take the rank.',
   finalCta1: 'LAUNCH KUDAN →',
   finalCta2: 'JOIN THE DOJO · X',
 
@@ -143,7 +143,7 @@ const zh: Dict = {
   navDocs: '文档',
   launchApp: '启动应用 →',
 
-  heroKicker: '已上线 ROBINHOOD CHAIN · 抵押品自 SOLANA 跨链而来',
+  heroKicker: 'KUDAN — 即将上线 ROBINHOOD CHAIN · 抵押品自 SOLANA 跨链而来',
   heroTrustA: 'ORACLE 合作伙伴网络',
   heroTrustB: 'OPN · LEVEL 2 认证合作伙伴',
   heroTrustNvA: 'NVIDIA 合作伙伴网络',
@@ -242,7 +242,7 @@ const zh: Dict = {
 
   finalH2a: '你的硅片。',
   finalH2b: '你的流动性。24/7。',
-  finalSub: '主网已上线 Robinhood Chain。连接你的 Robinhood 钱包，拿下段位。',
+  finalSub: '主网即将上线 Robinhood Chain。连接你的 Robinhood 钱包，拿下段位。',
   finalCta1: '启动 KUDAN →',
   finalCta2: '加入道场 · X',
 
