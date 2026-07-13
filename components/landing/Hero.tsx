@@ -10,7 +10,7 @@ import { useLang } from '@/lib/useLang';
  * (NPN) finalisé — afficher le badge avant serait une fausse déclaration
  * envers les utilisateurs.
  */
-const SHOW_NVIDIA_BADGE = false;
+const SHOW_NVIDIA_BADGE = true;
 
 function CountUp({
   value,
