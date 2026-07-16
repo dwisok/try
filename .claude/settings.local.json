@@ -20,7 +20,9 @@
       "Bash(gh auth *)",
       "Bash(ssh -T git@github.com -o BatchMode=yes -o StrictHostKeyChecking=accept-new)",
       "Bash(git add *)",
-      "Bash(git commit -m 'Update local Claude settings *)"
+      "Bash(git commit -m 'Update local Claude settings *)",
+      "Bash(git config *)",
+      "Bash(security find-internet-password *)"
     ]
   }
 }
