@@ -11,7 +11,16 @@
       "Bash(curl -s http://localhost:3000/docs)",
       "Bash(pkill -f \"next dev\")",
       "Bash(curl -s -o /dev/null -w \"/ : %{http_code}\\\\n\" http://localhost:3000)",
-      "Bash(curl -s -o /dev/null -w \"/docs : %{http_code}\\\\n\" http://localhost:3000/docs)"
+      "Bash(curl -s -o /dev/null -w \"/docs : %{http_code}\\\\n\" http://localhost:3000/docs)",
+      "Bash(git -C kudan remote -v)",
+      "Bash(git -C kudan log --oneline -3)",
+      "Bash(rm -rf kudan)",
+      "Bash(git remote *)",
+      "Bash(git fetch *)",
+      "Bash(gh auth *)",
+      "Bash(ssh -T git@github.com -o BatchMode=yes -o StrictHostKeyChecking=accept-new)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'Update local Claude settings *)"
     ]
   }
 }
