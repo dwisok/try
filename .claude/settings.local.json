@@ -22,7 +22,12 @@
       "Bash(git add *)",
       "Bash(git commit -m 'Update local Claude settings *)",
       "Bash(git config *)",
-      "Bash(security find-internet-password *)"
+      "Bash(security find-internet-password *)",
+      "Bash(git push *)",
+      "Bash(echo \"exit:$?\")",
+      "Bash(pkill -f \"gh auth login\")",
+      "Read(//Users/aertmljh/Applications/**)",
+      "Bash(open -a \"GitHub Desktop-2\" /Users/aertmljh/Desktop/kudan)"
     ]
   }
 }
